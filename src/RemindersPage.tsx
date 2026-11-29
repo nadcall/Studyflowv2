@@ -1,6 +1,6 @@
-
 import { useState, useEffect, useRef } from 'react'
 import type { FormEvent } from 'react'
+import { useLanguage } from './lib/LanguageContext'
 import './reminders.css'
 
 export type ReminderCategory =
@@ -41,54 +41,55 @@ function RemindersPage({
   onUpdate,
   onDelete,
 }: Props) {
+  const { t } = useLanguage()
   const [form, setForm] = useState<ReminderInput>(emptyForm)
   const [editingId, setEditingId] = useState<number | null>(null)
   const notifiedReminders = useRef(new Set<number>())
 
-useEffect(() => {
-  function checkReminders() {
-    if (
-      typeof Notification === 'undefined' ||
-      Notification.permission !== 'granted'
-    ) {
-      return
+  useEffect(() => {
+    function checkReminders() {
+      if (
+        typeof Notification === 'undefined' ||
+        Notification.permission !== 'granted'
+      ) {
+        return
+      }
+
+      const now = Date.now()
+
+      reminders.forEach((reminder) => {
+        const reminderTime = new Date(
+          `${reminder.date}T${reminder.time}`
+        ).getTime()
+
+        const difference = now - reminderTime
+
+        if (
+          difference >= 0 &&
+          difference < 60000 &&
+          !notifiedReminders.current.has(reminder.id)
+        ) {
+          notifiedReminders.current.add(reminder.id)
+
+          try {
+            new Notification(`StudyFlow: ${reminder.title}`, {
+              body: `${t.reminders.categories[reminder.category]} · ${reminder.time}${
+                reminder.notes ? `\n${reminder.notes}` : ''
+              }`,
+            })
+          } catch (error) {
+            console.error('Notification error:', error)
+          }
+        }
+      })
     }
 
-    const now = Date.now()
+    checkReminders()
 
-    reminders.forEach((reminder) => {
-      const reminderTime = new Date(
-        `${reminder.date}T${reminder.time}`
-      ).getTime()
+    const interval = window.setInterval(checkReminders, 1000)
 
-      const difference = now - reminderTime
-
-      if (
-        difference >= 0 &&
-        difference < 60000 &&
-        !notifiedReminders.current.has(reminder.id)
-      ) {
-        notifiedReminders.current.add(reminder.id)
-
-        try {
-          new Notification(`StudyFlow: ${reminder.title}`, {
-            body: `${reminder.category} · ${reminder.time}${
-              reminder.notes ? `\n${reminder.notes}` : ''
-            }`,
-          })
-        } catch (error) {
-          console.error('Notification error:', error)
-        }
-      }
-    })
-  }
-
-  checkReminders()
-
-  const interval = window.setInterval(checkReminders, 1000)
-
-  return () => window.clearInterval(interval)
-}, [reminders])
+    return () => window.clearInterval(interval)
+  }, [reminders, t.reminders.categories])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -127,25 +128,26 @@ useEffect(() => {
     setForm(emptyForm)
     setEditingId(null)
   }
+
   async function enableNotifications() {
-  if (typeof Notification === 'undefined') {
-    alert('Browser ini belum mendukung notifikasi.')
-    return
-  }
+    if (typeof Notification === 'undefined') {
+      window.alert(t.reminders.notifUnsupported)
+      return
+    }
 
-  const permission = await Notification.requestPermission()
+    const permission = await Notification.requestPermission()
 
-  if (permission === 'granted') {
-    new Notification('StudyFlow', {
-      body: 'Notifications are now enabled!',
-    })
-  } else {
-    alert('Izin notifikasi belum diberikan.')
+    if (permission === 'granted') {
+      new Notification('StudyFlow', {
+        body: t.reminders.notifEnabledBody,
+      })
+    } else {
+      window.alert(t.reminders.notifDenied)
+    }
   }
-}
 
   function formatDate(date: string) {
-    return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
+    return new Date(`${date}T00:00:00`).toLocaleDateString(t.reminders.locale, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -160,28 +162,28 @@ useEffect(() => {
     <div className="reminders-page">
       <div className="welcome">
         <div>
-          <span className="eyebrow">STAY ORGANIZED</span>
-          <h1>My Reminders</h1>
-          <p>Never miss an important moment in your study journey.</p>
+          <span className="eyebrow">{t.reminders.eyebrow}</span>
+          <h1>{t.reminders.title}</h1>
+          <p>{t.reminders.subtitle}</p>
         </div>
         <div className="welcome-decoration">
-  <button
-    className="add-button"
-    type="button"
-    onClick={enableNotifications}
-  >
-    Enable Notifications
-  </button>
-</div>
+          <button
+            className="add-button"
+            type="button"
+            onClick={enableNotifications}
+          >
+            {t.reminders.enableNotif}
+          </button>
+        </div>
       </div>
 
       <div className="reminder-stats">
         <div className="stat-card">
-          <span className="stat-label">Total Reminders</span>
+          <span className="stat-label">{t.reminders.total}</span>
           <h2>{reminders.length}</h2>
         </div>
         <div className="stat-card">
-          <span className="stat-label">Upcoming</span>
+          <span className="stat-label">{t.reminders.upcoming}</span>
           <h2>
             {reminders.filter(
               (item) =>
@@ -192,26 +194,28 @@ useEffect(() => {
       </div>
 
       <div className="assignment-panel">
-        <h2>{editingId !== null ? 'Edit Reminder' : 'Create Reminder'}</h2>
-        <p className="panel-description">
-          Set a date and time for something important.
-        </p>
+        <h2>
+          {editingId !== null
+            ? t.reminders.editTitle
+            : t.reminders.createTitle}
+        </h2>
+        <p className="panel-description">{t.reminders.formDesc}</p>
 
         <form className="assignment-form" onSubmit={handleSubmit}>
           <label>
-            Reminder Title
+            {t.reminders.fieldTitle}
             <input
               value={form.title}
               onChange={(event) =>
                 setForm({ ...form, title: event.target.value })
               }
-              placeholder="Example: Prepare for final exam"
+              placeholder={t.reminders.placeholderTitle}
               required
             />
           </label>
 
           <label>
-            Category
+            {t.reminders.fieldCategory}
             <select
               value={form.category}
               onChange={(event) =>
@@ -221,15 +225,19 @@ useEffect(() => {
                 })
               }
             >
-              <option value="Study">Study</option>
-              <option value="Exam">Exam</option>
-              <option value="Presentation">Presentation</option>
-              <option value="Personal">Personal</option>
+              <option value="Study">{t.reminders.categories.Study}</option>
+              <option value="Exam">{t.reminders.categories.Exam}</option>
+              <option value="Presentation">
+                {t.reminders.categories.Presentation}
+              </option>
+              <option value="Personal">
+                {t.reminders.categories.Personal}
+              </option>
             </select>
           </label>
 
           <label>
-            Date
+            {t.reminders.fieldDate}
             <input
               type="date"
               value={form.date}
@@ -241,7 +249,7 @@ useEffect(() => {
           </label>
 
           <label>
-            Time
+            {t.reminders.fieldTime}
             <input
               type="time"
               value={form.time}
@@ -253,20 +261,22 @@ useEffect(() => {
           </label>
 
           <label className="reminder-notes">
-            Notes (Optional)
+            {t.reminders.fieldNotes}
             <textarea
               value={form.notes}
               onChange={(event) =>
                 setForm({ ...form, notes: event.target.value })
               }
-              placeholder="Add some details..."
+              placeholder={t.reminders.placeholderNotes}
               rows={3}
             />
           </label>
 
           <div className="reminder-form-actions">
             <button className="add-button" type="submit">
-              {editingId !== null ? 'Save Changes' : '+ Create Reminder'}
+              {editingId !== null
+                ? t.common.saveChanges
+                : t.reminders.createButton}
             </button>
 
             {editingId !== null && (
@@ -275,7 +285,7 @@ useEffect(() => {
                 type="button"
                 onClick={cancelEdit}
               >
-                Cancel
+                {t.common.cancel}
               </button>
             )}
           </div>
@@ -283,13 +293,13 @@ useEffect(() => {
       </div>
 
       <div className="assignment-panel">
-        <h2>Your Reminders ({reminders.length})</h2>
+        <h2>{t.reminders.listTitle(reminders.length)}</h2>
 
         {sortedReminders.length === 0 ? (
           <div className="empty-state">
             <span>◷</span>
-            <h3>No reminders yet</h3>
-            <p>Your scheduled reminders will appear here.</p>
+            <h3>{t.reminders.emptyTitle}</h3>
+            <p>{t.reminders.emptyDesc}</p>
           </div>
         ) : (
           <div className="reminder-list">
@@ -297,7 +307,7 @@ useEffect(() => {
               <article className="reminder-item" key={item.id}>
                 <div className="reminder-item-info">
                   <span className="reminder-category">
-                    {item.category}
+                    {t.reminders.categories[item.category]}
                   </span>
                   <h3>{item.title}</h3>
                   <p>
@@ -312,18 +322,18 @@ useEffect(() => {
                     type="button"
                     onClick={() => handleEdit(item)}
                   >
-                    Edit
+                    {t.common.edit}
                   </button>
                   <button
                     className="delete-button"
                     type="button"
                     onClick={() => {
-                      if (window.confirm('Delete this reminder?')) {
+                      if (window.confirm(t.reminders.confirmDelete)) {
                         onDelete(item.id)
                       }
                     }}
                   >
-                    Delete
+                    {t.common.delete}
                   </button>
                 </div>
               </article>

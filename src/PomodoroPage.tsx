@@ -1,6 +1,6 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react'
-import './pomodoro.css'
+import { useLanguage } from './lib/LanguageContext'
+import './Pomodoro.css'
 
 type TimerMode = 'focus' | 'break'
 
@@ -12,6 +12,7 @@ const getSavedMinutes = (key: string, fallback: number, max: number) => {
 }
 
 function PomodoroPage() {
+  const { t } = useLanguage()
   const [focusMinutes, setFocusMinutes] = useState(() =>
     getSavedMinutes('studyflow-pomodoro-focus', 25, 180)
   )
@@ -102,12 +103,14 @@ function PomodoroPage() {
       Notification.permission === 'granted'
     ) {
       new Notification(
-        mode === 'focus' ? 'Focus session selesai!' : 'Break selesai!',
+        mode === 'focus'
+          ? t.pomodoro.focusDoneTitle
+          : t.pomodoro.breakDoneTitle,
         {
           body:
             mode === 'focus'
-              ? 'Waktunya beristirahat sebentar.'
-              : 'Waktunya kembali fokus belajar!',
+              ? t.pomodoro.focusDoneBody
+              : t.pomodoro.breakDoneBody,
         }
       )
     }
@@ -126,6 +129,10 @@ function PomodoroPage() {
     breakMinutes,
     notificationEnabled,
     playAlarm,
+    t.pomodoro.focusDoneTitle,
+    t.pomodoro.breakDoneTitle,
+    t.pomodoro.focusDoneBody,
+    t.pomodoro.breakDoneBody,
   ])
 
   // Mulai timer dan aktifkan audio
@@ -175,18 +182,18 @@ function PomodoroPage() {
   // Aktifkan notifikasi browser
   const enableNotifications = async () => {
     if (typeof Notification === 'undefined') {
-    alert('Browser ini belum mendukung notifikasi.')
-    return
+      window.alert(t.pomodoro.notifUnsupported)
+      return
     }
 
     const permission = await Notification.requestPermission()
 
     if (permission === 'granted') {
       setNotificationEnabled(true)
-      window.alert('Notifikasi berhasil diaktifkan!')
+      window.alert(t.pomodoro.notifGranted)
     } else {
       setNotificationEnabled(false)
-      window.alert('Izin notifikasi belum diberikan.')
+      window.alert(t.pomodoro.notifDenied)
     }
   }
 
@@ -202,8 +209,8 @@ function PomodoroPage() {
     <div className="pomodoro-page">
       <div className="pomodoro-header">
         <div>
-          <h1>Pomodoro Timer</h1>
-          <p>Stay focused, take breaks, and make progress.</p>
+          <h1>{t.pomodoro.title}</h1>
+          <p>{t.pomodoro.subtitle}</p>
         </div>
       </div>
 
@@ -213,14 +220,14 @@ function PomodoroPage() {
             className={mode === 'focus' ? 'active' : ''}
             onClick={() => changeMode('focus')}
           >
-            Focus
+            {t.pomodoro.focus}
           </button>
 
           <button
             className={mode === 'break' ? 'active' : ''}
             onClick={() => changeMode('break')}
           >
-            Short Break
+            {t.pomodoro.shortBreak}
           </button>
         </div>
 
@@ -236,7 +243,9 @@ function PomodoroPage() {
               </span>
 
               <small>
-                {mode === 'focus' ? 'Time to focus' : 'Take a break'}
+                {mode === 'focus'
+                  ? t.pomodoro.timeToFocus
+                  : t.pomodoro.takeABreak}
               </small>
             </div>
           </div>
@@ -247,28 +256,26 @@ function PomodoroPage() {
             className="pomodoro-start"
             onClick={isRunning ? () => setIsRunning(false) : startTimer}
           >
-            {isRunning ? 'Pause' : 'Start'}
+            {isRunning ? t.pomodoro.pause : t.pomodoro.start}
           </button>
 
           <button
             className="pomodoro-reset"
             onClick={resetTimer}
           >
-            Reset
+            {t.pomodoro.reset}
           </button>
         </div>
 
         <p className="pomodoro-tip">
-          {mode === 'focus'
-            ? 'One task at a time. Give it your full attention.'
-            : 'Relax for a moment. You have earned this break.'}
+          {mode === 'focus' ? t.pomodoro.focusTip : t.pomodoro.breakTip}
         </p>
 
         <div className="pomodoro-settings">
-          <h2>Timer Settings</h2>
+          <h2>{t.pomodoro.settingsTitle}</h2>
 
           <label>
-            Focus Duration (minutes)
+            {t.pomodoro.focusDuration}
             <input
               type="number"
               min="1"
@@ -282,7 +289,7 @@ function PomodoroPage() {
           </label>
 
           <label>
-            Short Break (minutes)
+            {t.pomodoro.breakDuration}
             <input
               type="number"
               min="1"
@@ -300,7 +307,7 @@ function PomodoroPage() {
             onClick={saveSettings}
             disabled={isRunning}
           >
-            Save Settings
+            {t.pomodoro.saveSettings}
           </button>
 
           <div className="pomodoro-options">
@@ -310,7 +317,7 @@ function PomodoroPage() {
                 checked={alarmEnabled}
                 onChange={(event) => setAlarmEnabled(event.target.checked)}
               />
-              Alarm Sound
+              {t.pomodoro.alarmSound}
             </label>
 
             <label>
@@ -325,7 +332,7 @@ function PomodoroPage() {
                   }
                 }}
               />
-              Browser Notification
+              {t.pomodoro.browserNotification}
             </label>
           </div>
         </div>

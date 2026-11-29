@@ -241,3 +241,37 @@
     flex-direction: column;
   }
 }
+
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.language-option {
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  padding: 14px 16px;
+  padding-right: 42px;
+}
+
+.language-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+}
+
+.language-badge .flag-svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width: 650px) {
+  .language-options {
+    grid-template-columns: 1fr;
+  }
+}

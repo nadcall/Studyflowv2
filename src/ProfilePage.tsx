@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { supabase } from './lib/supabaseClient'
+import { useLanguage } from './lib/LanguageContext'
 import './profile.css'
 
 type Profile = {
@@ -42,6 +43,7 @@ function ProfilePage({
   onClose,
   onProfileUpdated,
 }: ProfilePageProps) {
+  const { t } = useLanguage()
   const [profile, setProfile] = useState<Profile>(() => emptyProfile(userId))
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
@@ -147,13 +149,13 @@ function ProfilePage({
     if (!file) return
 
     if (!(file.type in ALLOWED_TYPES)) {
-      setError('Please select a PNG, JPG, or WebP image.')
+      setError(t.profilePage.invalidImageType)
       event.target.value = ''
       return
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setError('Image size must not exceed 5 MB.')
+      setError(t.profilePage.imageTooLarge)
       event.target.value = ''
       return
     }
@@ -203,14 +205,12 @@ function ProfilePage({
     const displayName = profile.display_name.trim()
 
     if (!username || !displayName) {
-      setError('Display name and username are required.')
+      setError(t.profilePage.requiredFields)
       return
     }
 
     if (!/^[a-z0-9_.]{3,24}$/.test(username)) {
-      setError(
-        'Username must be 3–24 characters and use only letters, numbers, dots, or underscores.'
-      )
+      setError(t.profilePage.invalidUsername)
       return
     }
 
@@ -249,7 +249,7 @@ function ProfilePage({
       setAvatarPreview('')
       setBannerPreview('')
       onProfileUpdated(updatedProfile)
-      setSuccess('Your profile has been saved.')
+      setSuccess(t.profilePage.savedMsg)
     } catch (saveError) {
       console.error('PROFILE SAVE ERROR:', saveError)
 
@@ -264,7 +264,7 @@ function ProfilePage({
         errorData?.message ||
         errorData?.error ||
         errorData?.details ||
-        'Unknown error. Check the browser console.'
+        t.profilePage.unknownError
 
       setError(message)
     } finally {
@@ -286,22 +286,22 @@ function ProfilePage({
       >
         <header className="profile-modal-header">
           <div>
-            <span className="profile-eyebrow">PERSONAL ACCOUNT</span>
-            <h2 id="profile-title">My Profile</h2>
+            <span className="profile-eyebrow">{t.profilePage.eyebrow}</span>
+            <h2 id="profile-title">{t.profilePage.title}</h2>
           </div>
 
           <button
             className="profile-icon-button"
             type="button"
             onClick={onClose}
-            aria-label="Close profile"
+            aria-label={t.profilePage.closeAria}
           >
             ×
           </button>
         </header>
 
         {loading ? (
-          <div className="profile-loading">Loading your profile...</div>
+          <div className="profile-loading">{t.profilePage.loading}</div>
         ) : (
           <form className="profile-form" onSubmit={handleSave}>
             <div className="profile-preview">
@@ -318,7 +318,7 @@ function ProfilePage({
                   type="button"
                   onClick={() => bannerInputRef.current?.click()}
                 >
-                  Change Banner
+                  {t.profilePage.changeBanner}
                 </button>
 
                 <input
@@ -347,7 +347,7 @@ function ProfilePage({
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
                 >
-                  Change Avatar
+                  {t.profilePage.changeAvatar}
                 </button>
 
                 <input
@@ -361,15 +361,15 @@ function ProfilePage({
               </div>
 
               <div className="profile-preview-info">
-                <h3>{profile.display_name || 'Your Name'}</h3>
+                <h3>{profile.display_name || t.profilePage.yourName}</h3>
                 <span>@{profile.username || 'username'}</span>
-                <p>{profile.bio || 'Your bio will appear here.'}</p>
+                <p>{profile.bio || t.profilePage.bioFallback}</p>
               </div>
             </div>
 
             <div className="profile-fields">
               <label>
-                Display Name
+                {t.profilePage.displayName}
                 <input
                   type="text"
                   maxLength={40}
@@ -380,13 +380,13 @@ function ProfilePage({
                       display_name: event.target.value,
                     }))
                   }
-                  placeholder="Your display name"
+                  placeholder={t.profilePage.displayNamePlaceholder}
                   required
                 />
               </label>
 
               <label>
-                Username
+                {t.profilePage.username}
                 <input
                   type="text"
                   maxLength={24}
@@ -400,11 +400,11 @@ function ProfilePage({
                   placeholder="your_username"
                   required
                 />
-                <small>3–24 characters: letters, numbers, dots, underscores.</small>
+                <small>{t.profilePage.usernameHint}</small>
               </label>
 
               <label>
-                Bio
+                {t.profilePage.bio}
                 <textarea
                   rows={3}
                   maxLength={160}
@@ -415,7 +415,7 @@ function ProfilePage({
                       bio: event.target.value,
                     }))
                   }
-                  placeholder="Tell us a little about yourself..."
+                  placeholder={t.profilePage.bioPlaceholder}
                 />
                 <small>{profile.bio.length}/160</small>
               </label>
@@ -430,7 +430,7 @@ function ProfilePage({
                 type="button"
                 onClick={onClose}
               >
-                Close
+                {t.common.close}
               </button>
 
               <button
@@ -438,7 +438,7 @@ function ProfilePage({
                 type="submit"
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? t.profilePage.saving : t.profilePage.saveChanges}
               </button>
             </footer>
           </form>

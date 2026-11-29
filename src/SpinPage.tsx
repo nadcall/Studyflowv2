@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from './lib/LanguageContext'
 import './spin.css'
 
 // Roda digambar dengan SVG (viewBox 400x400); sudut dihitung searah jarum jam dari atas
@@ -41,6 +42,7 @@ function fitLabel(name: string, count: number) {
 }
 
 export default function SpinPage() {
+  const { t } = useLanguage()
   const [options, setOptions] = useState<string[]>([])
   const [newOption, setNewOption] = useState('')
   const [rotation, setRotation] = useState(0)
@@ -160,9 +162,9 @@ export default function SpinPage() {
     <div className="spin-page">
       <div className="spin-header">
         <div>
-          <span className="spin-eyebrow">STUDYFLOW TOOL</span>
-          <h1>Spin &amp; Random Picker</h1>
-          <p>Let randomness decide who gets picked.</p>
+          <span className="spin-eyebrow">{t.spin.eyebrow}</span>
+          <h1>{t.spin.title}</h1>
+          <p>{t.spin.subtitle}</p>
         </div>
       </div>
 
@@ -225,7 +227,7 @@ export default function SpinPage() {
 
             {/* Di luar roda supaya teks tidak ikut berputar */}
             {options.length === 0 && (
-              <div className="spin-wheel-empty">Add your names</div>
+              <div className="spin-wheel-empty">{t.spin.emptyWheel}</div>
             )}
 
             <div className="spin-center">
@@ -239,17 +241,19 @@ export default function SpinPage() {
             onClick={spin}
             disabled={spinning || options.length < 2 || !!winner}
           >
-            {spinning ? 'SPINNING...' : 'SPIN NOW'}
+            {spinning ? t.spin.spinning : t.spin.spinNow}
           </button>
 
           <div className="spin-result" role="status" aria-live="polite">
             {spinning ? (
-              <span className="spin-placeholder">The wheel is spinning...</span>
+              <span className="spin-placeholder">{t.spin.wheelSpinning}</span>
             ) : winner ? (
               <div className="spin-winner">
-                <span className="spin-result-label">THE WINNER IS</span>
+                <span className="spin-result-label">
+                  {t.spin.winnerLabel}
+                </span>
                 <h2>{winner}</h2>
-                <p>Congratulations! Your name has been selected.</p>
+                <p>{t.spin.winnerCongrats}</p>
 
                 <div className="spin-winner-actions">
                   <button
@@ -257,7 +261,7 @@ export default function SpinPage() {
                     type="button"
                     onClick={removeWinner}
                   >
-                    Hapus Nama
+                    {t.spin.removeWinner}
                   </button>
 
                   <button
@@ -265,15 +269,15 @@ export default function SpinPage() {
                     type="button"
                     onClick={continueSpin}
                   >
-                    Lanjut Spin
+                    {t.spin.continueSpin}
                   </button>
                 </div>
               </div>
             ) : (
               <span className="spin-placeholder">
                 {options.length < 2
-                  ? 'Add at least 2 names to start'
-                  : 'Your result will appear here'}
+                  ? t.spin.needTwo
+                  : t.spin.resultPlaceholder}
               </span>
             )}
           </div>
@@ -282,8 +286,8 @@ export default function SpinPage() {
         <div className="spin-options-panel">
           <div className="spin-options-heading">
             <div>
-              <h2>Spin Options</h2>
-              <p>{options.length} names available</p>
+              <h2>{t.spin.optionsTitle}</h2>
+              <p>{t.spin.namesAvailable(options.length)}</p>
             </div>
 
             <button
@@ -292,7 +296,7 @@ export default function SpinPage() {
               onClick={resetAll}
               disabled={spinning || options.length === 0}
             >
-              Clear All
+              {t.spin.clearAll}
             </button>
           </div>
 
@@ -303,7 +307,7 @@ export default function SpinPage() {
               onKeyDown={(event) => {
                 if (event.key === 'Enter') addOption()
               }}
-              placeholder="Enter a name..."
+              placeholder={t.spin.inputPlaceholder}
               disabled={spinning}
             />
 
@@ -311,7 +315,7 @@ export default function SpinPage() {
               type="button"
               onClick={addOption}
               disabled={spinning || !newOption.trim()}
-              aria-label="Add name"
+              aria-label={t.spin.addNameAria}
             >
               +
             </button>
@@ -323,14 +327,13 @@ export default function SpinPage() {
             onClick={shuffleOptions}
             disabled={spinning || shuffling || options.length < 2 || !!winner}
           >
-            <span>⤨</span> {shuffling ? 'Shuffling...' : 'Shuffle Names'}
+            <span>⤨</span>{' '}
+            {shuffling ? t.spin.shuffling : t.spin.shuffleNames}
           </button>
 
           <div className="spin-option-list" ref={listRef}>
             {options.length === 0 ? (
-              <div className="spin-empty">
-                Belum ada nama. Tambahkan nama sendiri!
-              </div>
+              <div className="spin-empty">{t.spin.emptyList}</div>
             ) : (
               options.map((option, index) => (
                 <div className="spin-option-item" key={`${option}-${index}`}>
@@ -341,8 +344,8 @@ export default function SpinPage() {
                     type="button"
                     onClick={() => removeOption(index)}
                     disabled={spinning || !!winner}
-                    title="Remove name"
-                    aria-label={`Remove ${option}`}
+                    title={t.spin.removeNameTitle}
+                    aria-label={`${t.spin.removeNameTitle} ${option}`}
                   >
                     ×
                   </button>
@@ -351,9 +354,7 @@ export default function SpinPage() {
             )}
           </div>
 
-          <div className="spin-tip">
-            Add, shuffle, or remove names whenever you want.
-          </div>
+          <div className="spin-tip">{t.spin.tip}</div>
         </div>
       </div>
     </div>

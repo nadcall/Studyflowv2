@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
+import { useLanguage } from './lib/LanguageContext'
 
 type Note = {
   id: number
@@ -19,14 +20,14 @@ function loadNotes(): Note[] {
   }
 }
 
-function formatDate(date: string) {
+function formatDate(date: string, locale: string, fallback: string) {
   const parsedDate = new Date(date)
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return 'Date unavailable'
+    return fallback
   }
 
-  return parsedDate.toLocaleDateString('en-US', {
+  return parsedDate.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -38,6 +39,7 @@ function NotesPage({
 }: {
   courses: { id: number; name: string }[]
 }) {
+  const { t } = useLanguage()
   const [notes, setNotes] = useState<Note[]>(loadNotes)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -128,7 +130,7 @@ function NotesPage({
   }
 
   function deleteNote(id: number) {
-    if (!window.confirm('Delete this note?')) return
+    if (!window.confirm(t.notes.confirmDelete)) return
 
     setNotes((previous) => previous.filter((item) => item.id !== id))
     setActiveNoteId(null)
@@ -154,47 +156,47 @@ function NotesPage({
               type="button"
               onClick={closeForm}
             >
-              ← Back
+              {t.notes.back}
             </button>
 
             <span className="notes-editor-label">
-              {editingId !== null ? 'EDIT NOTE' : 'NEW NOTE'}
+              {editingId !== null ? t.notes.editTag : t.notes.newTag}
             </span>
           </div>
 
-          <h2>{editingId !== null ? 'Edit Note' : 'Create a Note'}</h2>
+          <h2>
+            {editingId !== null ? t.notes.editTitle : t.notes.createTitle}
+          </h2>
 
-          <p className="panel-description">
-            Organize your thoughts and learning materials.
-          </p>
+          <p className="panel-description">{t.notes.formDesc}</p>
 
           <form className="assignment-form" onSubmit={saveNote}>
             <label>
-              Title
+              {t.notes.fieldTitle}
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Example: Mathematics Chapter 2"
+                placeholder={t.notes.placeholderTitle}
                 required
               />
             </label>
 
             <label>
-              Description (optional)
+              {t.notes.fieldDescription}
               <input
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="A short description about this note..."
+                placeholder={t.notes.placeholderDescription}
               />
             </label>
 
             <label>
-              Course (optional)
+              {t.notes.fieldCourse}
               <select
                 value={course}
                 onChange={(event) => setCourse(event.target.value)}
               >
-                <option value="">General</option>
+                <option value="">{t.common.general}</option>
 
                 {courses.map((item) => (
                   <option key={item.id} value={item.name}>
@@ -205,19 +207,21 @@ function NotesPage({
             </label>
 
             <label>
-              Note Content
+              {t.notes.fieldContent}
               <textarea
                 className="notes-content-input"
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
-                placeholder="Write your notes here..."
+                placeholder={t.notes.placeholderContent}
                 required
               />
             </label>
 
             <div className="notes-form-actions">
               <button className="add-button" type="submit">
-                {editingId !== null ? 'Save Changes' : 'Create Note'}
+                {editingId !== null
+                  ? t.common.saveChanges
+                  : t.notes.createButton}
               </button>
 
               <button
@@ -225,7 +229,7 @@ function NotesPage({
                 type="button"
                 onClick={closeForm}
               >
-                Cancel
+                {t.common.cancel}
               </button>
             </div>
           </form>
@@ -240,26 +244,34 @@ function NotesPage({
             type="button"
             onClick={() => setActiveNoteId(null)}
           >
-            ← All Notes
+            {t.notes.allNotes}
           </button>
 
           <div className="notes-detail-heading">
             <div className="notes-folder-icon large">▰</div>
 
             <div className="notes-detail-title">
-              <span className="notes-editor-label">NOTE</span>
+              <span className="notes-editor-label">{t.notes.noteTag}</span>
               <h2>{activeNote.title}</h2>
-              <p>{activeNote.description?.trim() || 'No description added.'}</p>
+              <p>{activeNote.description?.trim() || t.notes.noDescription}</p>
             </div>
           </div>
 
           <div className="notes-detail-meta">
-            <span>{activeNote.course || 'General'}</span>
-            <span>Updated {formatDate(activeNote.updatedAt)}</span>
+            <span>{activeNote.course || t.common.general}</span>
+            <span>
+              {t.notes.updatedPrefix(
+                formatDate(
+                  activeNote.updatedAt,
+                  t.notes.locale,
+                  t.notes.dateUnavailable
+                )
+              )}
+            </span>
           </div>
 
           <div className="notes-content">
-            <h3>Note Content</h3>
+            <h3>{t.notes.fieldContent}</h3>
             <p>{activeNote.content}</p>
           </div>
 
@@ -269,7 +281,7 @@ function NotesPage({
               type="button"
               onClick={() => startEdit(activeNote)}
             >
-              Edit Note
+              {t.notes.editButton}
             </button>
 
             <button
@@ -277,7 +289,7 @@ function NotesPage({
               type="button"
               onClick={() => deleteNote(activeNote.id)}
             >
-              Delete Note
+              {t.notes.deleteButton}
             </button>
           </div>
         </div>
@@ -288,10 +300,8 @@ function NotesPage({
         <div className="assignment-panel notes-library">
           <div className="notes-library-header">
             <div>
-              <h2>Your Notes ({notes.length})</h2>
-              <p className="panel-description">
-                Your personal space for ideas and knowledge.
-              </p>
+              <h2>{t.notes.listTitle(notes.length)}</h2>
+              <p className="panel-description">{t.notes.listDesc}</p>
             </div>
 
             <button
@@ -299,15 +309,15 @@ function NotesPage({
               type="button"
               onClick={openNewNote}
             >
-              + Add Note
+              {t.notes.addButton}
             </button>
           </div>
 
           {notes.length === 0 ? (
             <div className="empty-state">
               <span>▰</span>
-              <h3>No notes yet</h3>
-              <p>Create your first note to get started.</p>
+              <h3>{t.notes.emptyTitle}</h3>
+              <p>{t.notes.emptyDesc}</p>
             </div>
           ) : (
             <div className="notes-grid">
@@ -328,12 +338,18 @@ function NotesPage({
                   <h3>{item.title}</h3>
 
                   <p className="notes-folder-description">
-                    {item.description?.trim() || 'Open this note to read it.'}
+                    {item.description?.trim() || t.notes.openCardHint}
                   </p>
 
                   <div className="notes-folder-footer">
-                    <span>{item.course || 'General'}</span>
-                    <span>{formatDate(item.updatedAt)}</span>
+                    <span>{item.course || t.common.general}</span>
+                    <span>
+                      {formatDate(
+                        item.updatedAt,
+                        t.notes.locale,
+                        t.notes.dateUnavailable
+                      )}
+                    </span>
                   </div>
                 </div>
               ))}

@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { useLanguage } from './lib/LanguageContext'
 import './calculator.css'
 
 function calculate(expression: string): number {
@@ -95,6 +95,7 @@ function calculate(expression: string): number {
 }
 
 export default function CalculatorPage() {
+  const { t } = useLanguage()
   const [expression, setExpression] = useState('')
   const [result, setResult] = useState('')
   const [copied, setCopied] = useState(false)
@@ -125,7 +126,7 @@ export default function CalculatorPage() {
         setResult(formatted)
         setJustCalculated(true)
       } catch {
-        setResult('Error')
+        setResult(t.calculator.error)
         setJustCalculated(true)
       }
 
@@ -135,7 +136,7 @@ export default function CalculatorPage() {
     const isOperator = ['+', '-', '*', '/', '%'].includes(value)
 
     if (justCalculated) {
-      if (isOperator && result !== 'Error') {
+      if (isOperator && result !== t.calculator.error) {
         setExpression(result + value)
       } else {
         setExpression(value === '.' ? '0.' : value)
@@ -162,7 +163,7 @@ export default function CalculatorPage() {
   }
 
   async function copyResult() {
-    if (!result || result === 'Error') return
+    if (!result || result === t.calculator.error) return
 
     try {
       await navigator.clipboard.writeText(result)
@@ -198,9 +199,9 @@ export default function CalculatorPage() {
   return (
     <div className="calculator-page">
       <div className="calculator-header">
-        <span>STUDYFLOW TOOL</span>
-        <h1>Calculator</h1>
-        <p>A simple calculator for your daily needs.</p>
+        <span>{t.calculator.eyebrow}</span>
+        <h1>{t.calculator.title}</h1>
+        <p>{t.calculator.subtitle}</p>
       </div>
 
       <div className="calculator-container">
@@ -236,9 +237,9 @@ export default function CalculatorPage() {
         <button
           className="calculator-copy"
           onClick={copyResult}
-          disabled={!result || result === 'Error'}
+          disabled={!result || result === t.calculator.error}
         >
-          {copied ? 'Copied!' : 'Copy Result'}
+          {copied ? t.calculator.copied : t.calculator.copyResult}
         </button>
       </div>
     </div>

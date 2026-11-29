@@ -1,6 +1,6 @@
-
 import { useState } from 'react'
 import type { Reminder } from './RemindersPage'
+import { useLanguage } from './lib/LanguageContext'
 
 type Item = {
   id: number
@@ -15,8 +15,6 @@ type CourseColor = {
   color: string
 }
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
 function toKey(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
@@ -30,6 +28,7 @@ function CalendarPage({
   courses: CourseColor[]
   reminders: Reminder[]
 }) {
+  const { t } = useLanguage()
   const now = new Date()
   const todayKey = toKey(
     now.getFullYear(),
@@ -52,10 +51,13 @@ function CalendarPage({
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ]
 
-  const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  })
+  const monthLabel = new Date(year, month, 1).toLocaleDateString(
+    t.calendar.locale,
+    {
+      month: 'long',
+      year: 'numeric',
+    }
+  )
 
   function shiftMonth(delta: number) {
     const target = new Date(year, month + delta, 1)
@@ -89,7 +91,7 @@ function CalendarPage({
               className="view-all-button"
               type="button"
               onClick={() => shiftMonth(-1)}
-              aria-label="Previous month"
+              aria-label={t.calendar.prevMonth}
             >
               ‹
             </button>
@@ -99,14 +101,14 @@ function CalendarPage({
               type="button"
               onClick={goToday}
             >
-              Today
+              {t.calendar.today}
             </button>
 
             <button
               className="view-all-button"
               type="button"
               onClick={() => shiftMonth(1)}
-              aria-label="Next month"
+              aria-label={t.calendar.nextMonth}
             >
               ›
             </button>
@@ -114,7 +116,7 @@ function CalendarPage({
         </div>
 
         <div className="calendar-grid">
-          {DAY_NAMES.map((name) => (
+          {t.calendar.dayNames.map((name) => (
             <div className="calendar-dayname" key={name}>
               {name}
             </div>
@@ -174,20 +176,18 @@ function CalendarPage({
         </div>
 
         <div className="panel-description">
-          <span style={{ color: '#8B5CF6' }}>●</span> Assignment
+          <span style={{ color: '#8B5CF6' }}>●</span> {t.calendar.assignmentLegend}
           {'  '}
-          <span style={{ color: '#F59E0B' }}>●</span> Reminder
+          <span style={{ color: '#F59E0B' }}>●</span> {t.calendar.reminderLegend}
         </div>
       </div>
 
       {/* ASSIGNMENT DEADLINES */}
       <div className="assignment-panel">
-        <h2>Deadlines on {selected}</h2>
+        <h2>{t.calendar.deadlinesOn(selected)}</h2>
 
         {selectedItems.length === 0 ? (
-          <p className="panel-description">
-            No deadlines on this day.
-          </p>
+          <p className="panel-description">{t.calendar.noDeadlines}</p>
         ) : (
           <div className="recent-list">
             {selectedItems.map((item) => (
@@ -206,7 +206,7 @@ function CalendarPage({
                         : 'status-pending'
                   }`}
                 >
-                  {item.status}
+                  {t.status[item.status as keyof typeof t.status] ?? item.status}
                 </span>
               </div>
             ))}
@@ -216,12 +216,10 @@ function CalendarPage({
 
       {/* REMINDERS */}
       <div className="assignment-panel">
-        <h2>Reminders on {selected}</h2>
+        <h2>{t.calendar.remindersOn(selected)}</h2>
 
         {selectedReminders.length === 0 ? (
-          <p className="panel-description">
-            No reminders on this day.
-          </p>
+          <p className="panel-description">{t.calendar.noReminders}</p>
         ) : (
           <div className="recent-list">
             {selectedReminders.map((item) => (
@@ -230,12 +228,10 @@ function CalendarPage({
                   <strong>{item.title}</strong>
 
                   <small>
-                    {item.category} · {item.time}
+                    {t.reminders.categories[item.category]} · {item.time}
                   </small>
 
-                  {item.notes && (
-                    <small>{item.notes}</small>
-                  )}
+                  {item.notes && <small>{item.notes}</small>}
                 </div>
               </div>
             ))}

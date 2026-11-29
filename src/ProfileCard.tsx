@@ -1,3 +1,4 @@
+import { useLanguage } from './lib/LanguageContext'
 import './profile-card.css'
 
 export type ProfileCardData = {
@@ -22,16 +23,17 @@ function ProfileCard({
   onEdit,
   onClose,
 }: ProfileCardProps) {
-  const displayName = profile.display_name?.trim() || 'Student'
+  const { t } = useLanguage()
+  const displayName = profile.display_name?.trim() || t.common.student
   const username = profile.username?.trim() || 'student'
   const initial = displayName.charAt(0).toUpperCase()
 
   const joinedDate = joinedAt
-    ? new Date(joinedAt).toLocaleDateString('id-ID', {
+    ? new Date(joinedAt).toLocaleDateString(t.profileCard.locale, {
         month: 'long',
         year: 'numeric',
       })
-    : 'Tanggal tidak tersedia'
+    : t.profileCard.dateUnavailable
 
   return (
     <div className="profile-card-overlay" onClick={onClose}>
@@ -39,14 +41,14 @@ function ProfileCard({
         className="profile-card"
         role="dialog"
         aria-modal="true"
-        aria-label="User profile"
+        aria-label={t.profileCard.ariaLabel}
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           className="profile-card-close"
           onClick={onClose}
-          aria-label="Close profile"
+          aria-label={t.profileCard.closeAria}
         >
           ×
         </button>
@@ -83,7 +85,7 @@ function ProfileCard({
             onClick={onEdit}
           >
             <span>✎</span>
-            Edit Profile
+            {t.profileCard.editProfile}
           </button>
 
           <div className="profile-card-identity">
@@ -94,10 +96,8 @@ function ProfileCard({
           <div className="profile-card-divider" />
 
           <div className="profile-card-about">
-            <span className="profile-card-label">ABOUT ME</span>
-            <p>
-              {profile.bio?.trim() || 'Belum ada bio. Ceritakan sedikit tentang dirimu!'}
-            </p>
+            <span className="profile-card-label">{t.profileCard.aboutMe}</span>
+            <p>{profile.bio?.trim() || t.profileCard.noBio}</p>
           </div>
 
           <div className="profile-card-divider" />
@@ -105,7 +105,9 @@ function ProfileCard({
           <div className="profile-card-member">
             <div className="profile-card-member-icon">◷</div>
             <div>
-              <span className="profile-card-label">MEMBER SINCE</span>
+              <span className="profile-card-label">
+                {t.profileCard.memberSince}
+              </span>
               <p>{joinedDate}</p>
             </div>
           </div>

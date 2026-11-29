@@ -14,6 +14,8 @@ import CalendarPage from './CalendarPage'
 import NotesPage from './NotesPage'
 import SpinPage from './SpinPage'
 import CalculatorPage from './CalculatorPage'
+import { useLanguage } from './lib/LanguageContext'
+import { LanguageToggle } from './LanguageToggle'
 import './App.css'
 import './extras.css'
 
@@ -79,6 +81,7 @@ type AppProfile = {
 }
 
 function App() {
+  const { t } = useLanguage()
   const [activePage, setActivePage] = useState<Page>('Dashboard')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -483,7 +486,7 @@ function App() {
           .eq('user_id', userId)
 
         if (error) {
-          window.alert(`Failed to update assignment: ${error.message}`)
+          window.alert(t.assignments.errUpdate(error.message))
           return
         }
       } else {
@@ -499,7 +502,7 @@ function App() {
           .single()
 
         if (error) {
-          window.alert(`Failed to save assignment: ${error.message}`)
+          window.alert(t.assignments.errSave(error.message))
           return
         }
 
@@ -531,7 +534,7 @@ function App() {
       .single()
 
     if (error) {
-      window.alert(`Failed to save assignment: ${error.message}`)
+      window.alert(t.assignments.errSave(error.message))
       return
     }
 
@@ -575,7 +578,7 @@ function App() {
         .eq('user_id', userId)
 
       if (error) {
-        window.alert(`Failed to update status: ${error.message}`)
+        window.alert(t.assignments.errStatus(error.message))
         return
       }
     }
@@ -597,7 +600,7 @@ function App() {
         .eq('user_id', userId)
 
       if (error) {
-        window.alert(`Failed to delete assignment: ${error.message}`)
+        window.alert(t.assignments.errDelete(error.message))
         return
       }
     }
@@ -618,7 +621,7 @@ function App() {
     )
 
     if (alreadyExists) {
-      window.alert(`Course "${name}" already exists.`)
+      window.alert(t.courses.existsAlert(name))
       return
     }
 
@@ -641,7 +644,7 @@ function App() {
       .single()
 
     if (error) {
-      window.alert(`Failed to save course: ${error.message}`)
+      window.alert(t.courses.errSave(error.message))
       return
     }
 
@@ -661,15 +664,11 @@ function App() {
     )
 
     if (hasAssignments) {
-      window.alert(
-        `Cannot delete "${selectedCourse.name}" because it is still used by assignments.`
-      )
+      window.alert(t.courses.usedAlert(selectedCourse.name))
       return
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${selectedCourse.name}"?`
-    )
+    const confirmed = window.confirm(t.courses.confirmDelete(selectedCourse.name))
 
     if (!confirmed) return
 
@@ -681,7 +680,7 @@ function App() {
         .eq('user_id', userId)
 
       if (error) {
-        window.alert(`Failed to delete course: ${error.message}`)
+        window.alert(t.courses.errDelete(error.message))
         return
       }
     }
@@ -726,7 +725,7 @@ function App() {
     .sort((a, b) => b.id - a.id)
     .slice(0, 3)
 
-  const displayName = userProfile?.display_name || 'Student'
+  const displayName = userProfile?.display_name || t.common.student
   const avatarContent = userProfile?.avatar_url ? (
     <img src={userProfile.avatar_url} alt="Avatar" />
   ) : (
@@ -734,7 +733,7 @@ function App() {
   )
 
   if (authLoading) {
-    return <div className="auth-loading">Loading StudyFlow...</div>
+    return <div className="auth-loading">{t.common.loadingApp}</div>
   }
 
   if (!isAuthenticated) {
@@ -772,8 +771,12 @@ function App() {
             className="sidebar-toggle"
             type="button"
             onClick={() => setSidebarCollapsed((previous) => !previous)}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={
+              sidebarCollapsed ? t.nav.expandSidebar : t.nav.collapseSidebar
+            }
+            title={
+              sidebarCollapsed ? t.nav.expandSidebar : t.nav.collapseSidebar
+            }
           >
             {sidebarCollapsed ? '›' : '‹'}
           </button>
@@ -801,7 +804,7 @@ function App() {
               onClick={() => setActivePage(menu.name)}
             >
               <span className="nav-icon">{menu.icon}</span>
-              <span>{menu.name}</span>
+              <span>{t.nav[menu.name]}</span>
             </button>
           ))}
         </nav>
@@ -833,7 +836,7 @@ function App() {
               <div className="profile-dropdown">
                 <div className="dropdown-heading">
                   <strong>{displayName}</strong>
-                  <small>Personal Account</small>
+                  <small>{t.profileMenu.personalAccount}</small>
                 </div>
 
                 <button
@@ -846,8 +849,8 @@ function App() {
                 >
                   <span>◉</span>
                   <div>
-                    <strong>My Profile</strong>
-                    <small>Edit your personal profile</small>
+                    <strong>{t.profileMenu.myProfile}</strong>
+                    <small>{t.profileMenu.myProfileDesc}</small>
                   </div>
                 </button>
 
@@ -861,8 +864,8 @@ function App() {
                 >
                   <span>⚙</span>
                   <div>
-                    <strong>Settings</strong>
-                    <small>Customize your workspace</small>
+                    <strong>{t.profileMenu.settings}</strong>
+                    <small>{t.profileMenu.settingsDesc}</small>
                   </div>
                 </button>
 
@@ -871,7 +874,7 @@ function App() {
                   type="button"
                   onClick={() => setProfileOpen(false)}
                 >
-                  Close Menu
+                  {t.profileMenu.closeMenu}
                 </button>
 
                 <button
@@ -879,7 +882,7 @@ function App() {
                   type="button"
                   onClick={() => void handleSignOut()}
                 >
-                  Sign Out
+                  {t.profileMenu.signOut}
                 </button>
               </div>
             )}
@@ -889,9 +892,12 @@ function App() {
 
       <main className="main">
         <header className="topbar">
-          <span className="breadcrumb">Workspace / {activePage}</span>
+          <span className="breadcrumb">
+            {t.topbar.workspace} / {t.nav[activePage]}
+          </span>
           <div className="topbar-right">
-            <span className="date">Your learning space</span>
+            <LanguageToggle />
+            <span className="date">{t.topbar.learningSpace}</span>
             <div className="avatar">{avatarContent}</div>
           </div>
         </header>
@@ -899,133 +905,157 @@ function App() {
         <section className="content">
           {/* DASHBOARD */}
           {activePage === 'Dashboard' && (
-            <>
+            <div className="dashboard-view">
               <div className="welcome">
                 <div>
-                  <span className="eyebrow">STUDENT WORKSPACE</span>
-                  <h1>Good day, {displayName}.</h1>
-                  <p>Make today count. One task at a time.</p>
+                  <span className="eyebrow">{t.dashboard.eyebrow}</span>
+                  <h1>{t.dashboard.greeting(displayName)}</h1>
+                  <p>{t.dashboard.subtitle}</p>
                 </div>
                 <div className="welcome-decoration">✦</div>
               </div>
 
-              <div className="dashboard-overview">
-                <div className="overview-header">
-                  <div>
-                    <span className="eyebrow">YOUR PERFORMANCE</span>
-                    <h2>Learning Progress</h2>
-                    <p>Keep moving forward, one task at a time.</p>
+              <div className="dashboard-bento">
+                <div className="dashboard-left">
+                  <div className="dashboard-overview">
+                    <div className="overview-header">
+                      <div>
+                        <span className="eyebrow">
+                          {t.dashboard.performanceEyebrow}
+                        </span>
+                        <h2>{t.dashboard.learningProgress}</h2>
+                        <p>{t.dashboard.learningProgressDesc}</p>
+                      </div>
+                      <div className="progress-number">{progressPercent}%</div>
+                    </div>
+
+                    <div className="progress-track">
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+
+                    <div className="progress-footer">
+                      <span>{t.dashboard.completedCount(completedCount)}</span>
+                      <span>
+                        {t.dashboard.totalAssignments(assignments.length)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="progress-number">{progressPercent}%</div>
-                </div>
 
-                <div className="progress-track">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-
-                <div className="progress-footer">
-                  <span>{completedCount} completed</span>
-                  <span>{assignments.length} total assignments</span>
-                </div>
-              </div>
-
-              <div className="recent-panel">
-                <div className="recent-header">
-                  <div>
-                    <span className="eyebrow">STAY ORGANIZED</span>
-                    <h2>Recent Assignments</h2>
+                  <div className="stats">
+                    <div className="stat-card">
+                      <span className="stat-label">
+                        {t.dashboard.activeCourses}
+                      </span>
+                      <h2>{courses.length}</h2>
+                      <span className="stat-note">
+                        {t.dashboard.activeCoursesNote}
+                      </span>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-label">
+                        {t.dashboard.pendingTasks}
+                      </span>
+                      <h2>{pendingCount}</h2>
+                      <span className="stat-note">
+                        {t.dashboard.pendingTasksNote}
+                      </span>
+                    </div>
+                    <div className="stat-card">
+                      <span className="stat-label">{t.dashboard.completed}</span>
+                      <h2>{completedCount}</h2>
+                      <span className="stat-note">
+                        {t.dashboard.completedNote}
+                      </span>
+                    </div>
                   </div>
-                  <button
-                    className="view-all-button"
-                    type="button"
-                    onClick={() => setActivePage('Assignments')}
-                  >
-                    View All →
-                  </button>
                 </div>
 
-                {recentAssignments.length === 0 ? (
-                  <div className="recent-empty">
-                    <p>No assignments yet.</p>
+                <div className="recent-panel">
+                  <div className="recent-header">
+                    <div>
+                      <span className="eyebrow">{t.dashboard.stayOrganized}</span>
+                      <h2>{t.dashboard.recentAssignments}</h2>
+                    </div>
                     <button
                       className="view-all-button"
                       type="button"
                       onClick={() => setActivePage('Assignments')}
                     >
-                      Add your first assignment →
+                      {t.dashboard.viewAll}
                     </button>
                   </div>
-                ) : (
-                  <div className="recent-list">
-                    {recentAssignments.map((item) => (
-                      <div className="recent-item" key={item.id}>
-                        <div className="recent-item-info">
-                          <strong>{item.title}</strong>
-                          <small>
-                            {item.course} · Deadline: {item.deadline}
-                          </small>
-                        </div>
-                        <span
-                          className={`status-pill ${
-                            item.status === 'Completed'
-                              ? 'status-completed'
-                              : item.status === 'In Progress'
-                                ? 'status-progress'
-                                : 'status-pending'
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
 
-              <div className="stats">
-                <div className="stat-card">
-                  <span className="stat-label">Active Courses</span>
-                  <h2>{courses.length}</h2>
-                  <span className="stat-note">Your enrolled courses</span>
-                </div>
-                <div className="stat-card">
-                  <span className="stat-label">Pending Tasks</span>
-                  <h2>{pendingCount}</h2>
-                  <span className="stat-note">Tasks to be completed</span>
-                </div>
-                <div className="stat-card">
-                  <span className="stat-label">Completed</span>
-                  <h2>{completedCount}</h2>
-                  <span className="stat-note">Tasks finished</span>
+                  {recentAssignments.length === 0 ? (
+                    <div className="recent-empty">
+                      <p>{t.dashboard.noAssignments}</p>
+                      <button
+                        className="view-all-button"
+                        type="button"
+                        onClick={() => setActivePage('Assignments')}
+                      >
+                        {t.dashboard.addFirstAssignment}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="recent-list">
+                      {recentAssignments.map((item) => (
+                        <div className="recent-item" key={item.id}>
+                          <div className="recent-item-info">
+                            <strong>{item.title}</strong>
+                            <small>
+                              {item.course} · {t.dashboard.deadlinePrefix}:{' '}
+                              {item.deadline}
+                            </small>
+                          </div>
+                          <span
+                            className={`status-pill ${
+                              item.status === 'Completed'
+                                ? 'status-completed'
+                                : item.status === 'In Progress'
+                                  ? 'status-progress'
+                                  : 'status-pending'
+                            }`}
+                          >
+                            {t.status[item.status]}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="section-heading">
-                <h2>My Workspace</h2>
-                <p>Everything you need to stay on track.</p>
+                <h2>{t.dashboard.myWorkspace}</h2>
+                <p>{t.dashboard.myWorkspaceDesc}</p>
               </div>
 
               <div className="workspace-grid">
                 {menus
                   .filter((menu) => menu.name !== 'Dashboard')
-                  .map((menu) => (
-                    <button
-                      className="workspace-card"
-                      type="button"
-                      key={menu.name}
-                      onClick={() => setActivePage(menu.name)}
-                    >
-                      <div className="card-icon purple">{menu.icon}</div>
-                      <h3>{menu.name}</h3>
-                      <p>Open your {menu.name.toLowerCase()} workspace.</p>
-                      <span className="card-link">Explore {menu.name} ↗</span>
-                    </button>
-                  ))}
+                  .map((menu) => {
+                    const label = t.nav[menu.name]
+                    return (
+                      <button
+                        className="workspace-card"
+                        type="button"
+                        key={menu.name}
+                        onClick={() => setActivePage(menu.name)}
+                      >
+                        <div className="card-icon purple">{menu.icon}</div>
+                        <h3>{label}</h3>
+                        <p>{t.dashboard.openWorkspace(label)}</p>
+                        <span className="card-link">
+                          {t.dashboard.exploreWorkspace(label)}
+                        </span>
+                      </button>
+                    )
+                  })}
               </div>
-            </>
+            </div>
           )}
 
           {/* ASSIGNMENTS */}
@@ -1033,34 +1063,38 @@ function App() {
             <>
               <div className="welcome">
                 <div>
-                  <span className="eyebrow">YOUR ACADEMIC WORK</span>
-                  <h1>Assignment Center</h1>
-                  <p>Keep every task organized and on schedule.</p>
+                  <span className="eyebrow">{t.assignments.eyebrow}</span>
+                  <h1>{t.assignments.title}</h1>
+                  <p>{t.assignments.subtitle}</p>
                 </div>
                 <div className="welcome-decoration">✦</div>
               </div>
 
               <div className="stats">
                 <div className="stat-card">
-                  <span className="stat-label">All Assignments</span>
+                  <span className="stat-label">{t.assignments.all}</span>
                   <h2>{assignments.length}</h2>
                 </div>
                 <div className="stat-card">
-                  <span className="stat-label">Pending</span>
+                  <span className="stat-label">{t.assignments.pending}</span>
                   <h2>{pendingCount}</h2>
                 </div>
                 <div className="stat-card">
-                  <span className="stat-label">Completed</span>
+                  <span className="stat-label">{t.assignments.completed}</span>
                   <h2>{completedCount}</h2>
                 </div>
               </div>
 
               <div className="assignment-panel">
-                <h2>{editingId !== null ? 'Edit Assignment' : 'Add New Assignment'}</h2>
+                <h2>
+                  {editingId !== null
+                    ? t.assignments.editTitle
+                    : t.assignments.addTitle}
+                </h2>
                 <p className="panel-description">
                   {editingId !== null
-                    ? 'Update the details, then save your changes.'
-                    : 'Enter the details of your new task.'}
+                    ? t.assignments.editDesc
+                    : t.assignments.addDesc}
                 </p>
 
                 <form
@@ -1068,17 +1102,17 @@ function App() {
                   onSubmit={(event) => void addAssignment(event)}
                 >
                   <label>
-                    Assignment title
+                    {t.assignments.fieldTitle}
                     <input
                       value={title}
                       onChange={(event) => setTitle(event.target.value)}
-                      placeholder="Example: Chapter 1 Summary"
+                      placeholder={t.assignments.placeholderTitle}
                       required
                     />
                   </label>
 
                   <label>
-                    Course / Subject
+                    {t.assignments.fieldCourse}
                     <select
                       value={course}
                       onChange={(event) => setCourse(event.target.value)}
@@ -1087,8 +1121,8 @@ function App() {
                     >
                       <option value="">
                         {courses.length === 0
-                          ? 'Add a course first'
-                          : 'Select Course'}
+                          ? t.assignments.addCourseFirst
+                          : t.assignments.selectCourse}
                       </option>
                       {courses.map((item) => (
                         <option key={item.id} value={item.name}>
@@ -1099,7 +1133,7 @@ function App() {
                   </label>
 
                   <label>
-                    Deadline
+                    {t.assignments.fieldDeadline}
                     <input
                       type="date"
                       value={deadline}
@@ -1113,7 +1147,9 @@ function App() {
                     type="submit"
                     disabled={courses.length === 0 || !assignmentsReady}
                   >
-                    {editingId !== null ? 'Save Changes' : '+ Add Assignment'}
+                    {editingId !== null
+                      ? t.common.saveChanges
+                      : t.assignments.addButton}
                   </button>
 
                   {editingId !== null && (
@@ -1122,36 +1158,34 @@ function App() {
                       type="button"
                       onClick={resetAssignmentForm}
                     >
-                      Cancel
+                      {t.common.cancel}
                     </button>
                   )}
                 </form>
 
                 {courses.length === 0 && (
                   <p className="panel-description">
-                    You need at least one course before adding an assignment.{' '}
+                    {t.assignments.needCoursePrefix}{' '}
                     <button
                       className="view-all-button"
                       type="button"
                       onClick={() => setActivePage('My Courses')}
                     >
-                      Go to My Courses →
+                      {t.assignments.goToCourses}
                     </button>
                   </p>
                 )}
               </div>
 
               <div className="assignment-panel">
-                <h2>Your Assignments</h2>
-                <p className="panel-description">
-                  Update the status as you make progress.
-                </p>
+                <h2>{t.assignments.listTitle}</h2>
+                <p className="panel-description">{t.assignments.listDesc}</p>
 
                 {assignments.length === 0 ? (
                   <div className="empty-state">
                     <span>▤</span>
-                    <h3>No assignments yet</h3>
-                    <p>Your added assignments will appear here.</p>
+                    <h3>{t.assignments.emptyTitle}</h3>
+                    <p>{t.assignments.emptyDesc}</p>
                   </div>
                 ) : (
                   <div className="assignment-list">
@@ -1167,9 +1201,9 @@ function App() {
                                 : undefined
                             }
                           >
-                            Deadline: {item.deadline}
+                            {t.assignments.fieldDeadline}: {item.deadline}
                             {item.status !== 'Completed' && item.deadline < todayKey
-                              ? ' · Overdue'
+                              ? ` · ${t.assignments.overdue}`
                               : ''}
                           </small>
                         </div>
@@ -1184,9 +1218,15 @@ function App() {
                               )
                             }
                           >
-                            <option>Not Started</option>
-                            <option>In Progress</option>
-                            <option>Completed</option>
+                            <option value="Not Started">
+                              {t.status['Not Started']}
+                            </option>
+                            <option value="In Progress">
+                              {t.status['In Progress']}
+                            </option>
+                            <option value="Completed">
+                              {t.status.Completed}
+                            </option>
                           </select>
 
                           <button
@@ -1194,7 +1234,7 @@ function App() {
                             type="button"
                             onClick={() => startEdit(item)}
                           >
-                            Edit
+                            {t.common.edit}
                           </button>
 
                           <button
@@ -1202,7 +1242,7 @@ function App() {
                             type="button"
                             onClick={() => void deleteAssignment(item.id)}
                           >
-                            Delete
+                            {t.common.delete}
                           </button>
                         </div>
                       </article>
@@ -1218,41 +1258,39 @@ function App() {
             <>
               <div className="welcome">
                 <div>
-                  <span className="eyebrow">YOUR LEARNING SPACE</span>
-                  <h1>My Courses</h1>
-                  <p>Organize your subjects and stay on track.</p>
+                  <span className="eyebrow">{t.courses.eyebrow}</span>
+                  <h1>{t.courses.title}</h1>
+                  <p>{t.courses.subtitle}</p>
                 </div>
                 <div className="welcome-decoration">✦</div>
               </div>
 
               <div className="assignment-panel">
-                <h2>Add New Course</h2>
-                <p className="panel-description">
-                  Add a subject to your personal workspace.
-                </p>
+                <h2>{t.courses.addTitle}</h2>
+                <p className="panel-description">{t.courses.addDesc}</p>
 
                 <form className="assignment-form" onSubmit={addCourse}>
                   <label>
-                    Course Name
+                    {t.courses.fieldName}
                     <input
                       value={courseName}
                       onChange={(event) => setCourseName(event.target.value)}
-                      placeholder="Example: Mathematics"
+                      placeholder={t.courses.placeholderName}
                       required
                     />
                   </label>
 
                   <label>
-                    Lecturer Name
+                    {t.courses.fieldLecturer}
                     <input
                       value={lecturer}
                       onChange={(event) => setLecturer(event.target.value)}
-                      placeholder="Example: Mr. John"
+                      placeholder={t.courses.placeholderLecturer}
                     />
                   </label>
 
                   <label>
-                    Course Color
+                    {t.courses.fieldColor}
                     <input
                       type="color"
                       value={courseColor}
@@ -1261,19 +1299,19 @@ function App() {
                   </label>
 
                   <button className="add-button" type="submit">
-                    + Add Course
+                    {t.courses.addButton}
                   </button>
                 </form>
               </div>
 
               <div className="assignment-panel">
-                <h2>Your Courses ({courses.length})</h2>
+                <h2>{t.courses.listTitle(courses.length)}</h2>
 
                 {courses.length === 0 ? (
                   <div className="empty-state">
                     <span>▦</span>
-                    <h3>No courses yet</h3>
-                    <p>Your courses will appear here.</p>
+                    <h3>{t.courses.emptyTitle}</h3>
+                    <p>{t.courses.emptyDesc}</p>
                   </div>
                 ) : (
                   <div className="course-grid">
@@ -1288,14 +1326,14 @@ function App() {
                           style={{ background: item.color }}
                         />
                         <h3>{item.name}</h3>
-                        <p>{item.lecturer || 'No lecturer added'}</p>
+                        <p>{item.lecturer || t.courses.noLecturer}</p>
 
                         <button
                           className="delete-button"
                           type="button"
                           onClick={() => void deleteCourse(item.id)}
                         >
-                          Delete Course
+                          {t.courses.deleteButton}
                         </button>
                       </article>
                     ))}

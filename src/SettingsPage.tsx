@@ -1,3 +1,6 @@
+import { useLanguage } from './lib/LanguageContext'
+import type { Language } from './lib/i18n'
+import { FlagIcon } from './LanguageToggle'
 import './settings.css'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
@@ -18,20 +21,16 @@ type SettingsPageProps = {
   onAccentChange: (accent: AccentColor) => void
 }
 
-const themes: { id: ThemeMode; name: string; description: string }[] = [
-  { id: 'dark', name: 'Dark', description: 'A comfortable dark workspace.' },
-  { id: 'light', name: 'Light', description: 'A bright and clean workspace.' },
-  { id: 'system', name: 'System', description: 'Follow your device appearance.' },
-]
+const themeIds: ThemeMode[] = ['dark', 'light', 'system']
 
-const accents: { id: AccentColor; name: string; color: string }[] = [
-  { id: 'purple', name: 'Purple', color: '#8B5CF6' },
-  { id: 'pink', name: 'Pink', color: '#EC4899' },
-  { id: 'blue', name: 'Blue', color: '#3B82F6' },
-  { id: 'green', name: 'Green', color: '#22C55E' },
-  { id: 'orange', name: 'Orange', color: '#F97316' },
-  { id: 'red', name: 'Red', color: '#EF4444' },
-  { id: 'teal', name: 'Teal', color: '#14B8A6' },
+const accents: { id: AccentColor; color: string }[] = [
+  { id: 'purple', color: '#8B5CF6' },
+  { id: 'pink', color: '#EC4899' },
+  { id: 'blue', color: '#3B82F6' },
+  { id: 'green', color: '#22C55E' },
+  { id: 'orange', color: '#F97316' },
+  { id: 'red', color: '#EF4444' },
+  { id: 'teal', color: '#14B8A6' },
 ]
 
 function SettingsPage({
@@ -40,36 +39,56 @@ function SettingsPage({
   onThemeChange,
   onAccentChange,
 }: SettingsPageProps) {
+  const { lang, setLang, t } = useLanguage()
+
+  const languageOptions: {
+    id: Language
+    code: string
+    name: string
+    description: string
+  }[] = [
+    {
+      id: 'id',
+      code: 'ID',
+      name: t.settings.indonesianName,
+      description: t.settings.indonesianDesc,
+    },
+    {
+      id: 'en',
+      code: 'EN',
+      name: t.settings.englishName,
+      description: t.settings.englishDesc,
+    },
+  ]
+
   return (
     <div className="settings-page">
       <div className="settings-heading">
-        <span className="eyebrow">PERSONALIZATION</span>
-        <h1>Settings</h1>
-        <p>Make your workspace feel like yours.</p>
+        <span className="eyebrow">{t.settings.eyebrow}</span>
+        <h1>{t.settings.title}</h1>
+        <p>{t.settings.subtitle}</p>
       </div>
 
       <section className="settings-section">
         <div className="settings-section-heading">
-          <div className="settings-section-icon">◐</div>
+          <div className="settings-section-icon">文</div>
           <div>
-            <h2>Appearance</h2>
-            <p>Choose how StudyFlow looks on your device.</p>
+            <h2>{t.settings.languageTitle}</h2>
+            <p>{t.settings.languageDesc}</p>
           </div>
         </div>
 
-        <div className="theme-options">
-          {themes.map((item) => (
+        <div className="language-options">
+          {languageOptions.map((item) => (
             <button
               type="button"
               key={item.id}
-              className={`theme-option ${theme === item.id ? 'selected' : ''}`}
-              onClick={() => onThemeChange(item.id)}
-              aria-pressed={theme === item.id}
+              className={`theme-option language-option ${lang === item.id ? 'selected' : ''}`}
+              onClick={() => setLang(item.id)}
+              aria-pressed={lang === item.id}
             >
-              <div className={`theme-preview theme-preview-${item.id}`}>
-                {item.id === 'dark' && <span>◐</span>}
-                {item.id === 'light' && <span>☀</span>}
-                {item.id === 'system' && <span>◑</span>}
+              <div className="language-badge">
+                <FlagIcon lang={item.id} />
               </div>
 
               <div className="theme-option-info">
@@ -78,7 +97,7 @@ function SettingsPage({
               </div>
 
               <span className="theme-radio">
-                {theme === item.id ? '✓' : ''}
+                {lang === item.id ? '✓' : ''}
               </span>
             </button>
           ))}
@@ -87,47 +106,88 @@ function SettingsPage({
 
       <section className="settings-section">
         <div className="settings-section-heading">
+          <div className="settings-section-icon">◐</div>
+          <div>
+            <h2>{t.settings.appearanceTitle}</h2>
+            <p>{t.settings.appearanceDesc}</p>
+          </div>
+        </div>
+
+        <div className="theme-options">
+          {themeIds.map((id) => {
+            const themeText = t.settings.themes[id]
+            return (
+              <button
+                type="button"
+                key={id}
+                className={`theme-option ${theme === id ? 'selected' : ''}`}
+                onClick={() => onThemeChange(id)}
+                aria-pressed={theme === id}
+              >
+                <div className={`theme-preview theme-preview-${id}`}>
+                  {id === 'dark' && <span>◐</span>}
+                  {id === 'light' && <span>☀</span>}
+                  {id === 'system' && <span>◑</span>}
+                </div>
+
+                <div className="theme-option-info">
+                  <strong>{themeText.name}</strong>
+                  <small>{themeText.description}</small>
+                </div>
+
+                <span className="theme-radio">
+                  {theme === id ? '✓' : ''}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
           <div className="settings-section-icon">✦</div>
           <div>
-            <h2>Accent Color</h2>
-            <p>Choose the color used for interactive elements.</p>
+            <h2>{t.settings.accentTitle}</h2>
+            <p>{t.settings.accentDesc}</p>
           </div>
         </div>
 
         <div className="accent-options">
-          {accents.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              className={`accent-option ${accent === item.id ? 'selected' : ''}`}
-              onClick={() => onAccentChange(item.id)}
-              aria-label={`${item.name} accent color`}
-              aria-pressed={accent === item.id}
-            >
-              <span
-                className="accent-swatch"
-                style={{ background: item.color }}
-              />
-              <span>{item.name}</span>
-              {accent === item.id && <span className="accent-check">✓</span>}
-            </button>
-          ))}
+          {accents.map((item) => {
+            const label = t.settings.accents[item.id]
+            return (
+              <button
+                type="button"
+                key={item.id}
+                className={`accent-option ${accent === item.id ? 'selected' : ''}`}
+                onClick={() => onAccentChange(item.id)}
+                aria-label={`${label} accent color`}
+                aria-pressed={accent === item.id}
+              >
+                <span
+                  className="accent-swatch"
+                  style={{ background: item.color }}
+                />
+                <span>{label}</span>
+                {accent === item.id && <span className="accent-check">✓</span>}
+              </button>
+            )
+          })}
         </div>
 
         <div className="accent-demo">
           <div>
-            <strong>Preview</strong>
-            <p>This is how your accent color will look.</p>
+            <strong>{t.settings.preview}</strong>
+            <p>{t.settings.previewDesc}</p>
           </div>
           <button type="button" className="accent-demo-button">
-            Sample Button
+            {t.settings.sampleButton}
           </button>
         </div>
       </section>
 
-      <p className="settings-footnote">
-        Your appearance preferences are saved automatically on this device.
-      </p>
+      <p className="settings-footnote">{t.settings.footnote}</p>
     </div>
   )
 }

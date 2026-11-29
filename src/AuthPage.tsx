@@ -1,7 +1,8 @@
-
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { supabase } from './lib/supabaseClient'
+import { useLanguage } from './lib/LanguageContext'
+import { LanguageToggle } from './LanguageToggle'
 import './auth.css'
 
 type AuthMode = 'login' | 'register'
@@ -11,6 +12,7 @@ type Props = {
 }
 
 function AuthPage({ onAuthenticated }: Props) {
+  const { t } = useLanguage()
   const [mode, setMode] = useState<AuthMode>('login')
   const [showPassword, setShowPassword] = useState(false)
 
@@ -37,12 +39,12 @@ function AuthPage({ onAuthenticated }: Props) {
     setMessage('')
 
     if (password.length < 8) {
-      setMessage('Password must contain at least 8 characters.')
+      setMessage(t.auth.passwordLengthErr)
       return
     }
 
     if (submitMode === 'register' && password !== confirmPassword) {
-      setMessage('Password confirmation does not match.')
+      setMessage(t.auth.passwordMismatchErr)
       return
     }
 
@@ -65,9 +67,7 @@ function AuthPage({ onAuthenticated }: Props) {
         if (data.session) {
           onAuthenticated()
         } else {
-          setMessage(
-            'Account created! Please check your email to verify your account before signing in.',
-          )
+          setMessage(t.auth.verifyEmailMsg)
           setMode('login')
           setPassword('')
           setConfirmPassword('')
@@ -84,9 +84,7 @@ function AuthPage({ onAuthenticated }: Props) {
       }
     } catch (error) {
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong. Please try again.'
+        error instanceof Error ? error.message : t.auth.genericError
 
       setMessage(errorMessage)
     } finally {
@@ -99,14 +97,16 @@ function AuthPage({ onAuthenticated }: Props) {
       <div className="auth-decoration auth-decoration-one" />
       <div className="auth-decoration auth-decoration-two" />
 
+      <LanguageToggle className="auth-flag-toggle" />
+
       <section className={`auth-card ${mode === 'register' ? 'register-mode' : ''}`}>
 
         {/* LOGIN FORM */}
         <div className="auth-panel login-panel">
           <div className="auth-heading">
-            <span className="auth-eyebrow">YOUR STUDY, YOUR FLOW.</span>
-            <h1>Login</h1>
-            <p>Welcome back! Continue your learning journey.</p>
+            <span className="auth-eyebrow">{t.auth.eyebrow}</span>
+            <h1>{t.auth.loginTitle}</h1>
+            <p>{t.auth.loginSubtitle}</p>
           </div>
 
           <form
@@ -114,10 +114,10 @@ function AuthPage({ onAuthenticated }: Props) {
             onSubmit={(event) => handleSubmit(event, 'login')}
           >
             <label>
-              Email Address
+              {t.auth.email}
               <input
                 type="email"
-                placeholder="name@example.com"
+                placeholder={t.auth.emailPlaceholder}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
@@ -126,11 +126,11 @@ function AuthPage({ onAuthenticated }: Props) {
             </label>
 
             <label>
-              Password
+              {t.auth.password}
               <div className="auth-password">
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
+                  placeholder={t.auth.passwordLoginPlaceholder}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="current-password"
@@ -142,14 +142,14 @@ function AuthPage({ onAuthenticated }: Props) {
                   type="button"
                   onClick={() => setShowPassword((previous) => !previous)}
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? t.auth.hide : t.auth.show}
                 </button>
               </div>
             </label>
 
             <div className="auth-extra">
-              <span>Keep your learning on track.</span>
-              <span className="auth-muted">Secure access</span>
+              <span>{t.auth.extraNote}</span>
+              <span className="auth-muted">{t.auth.secureAccess}</span>
             </div>
 
             {mode === 'login' && message && (
@@ -161,22 +161,20 @@ function AuthPage({ onAuthenticated }: Props) {
               type="submit"
               disabled={loading}
             >
-              {loading ? 'Please wait...' : 'Login'}
+              {loading ? t.auth.pleaseWait : t.auth.loginButton}
               {!loading && <span>→</span>}
             </button>
           </form>
 
-          <p className="auth-footer">
-            © 2026 StudyFlow. Your Study, Your Flow.
-          </p>
+          <p className="auth-footer">{t.auth.footer}</p>
         </div>
 
         {/* REGISTER FORM */}
         <div className="auth-panel register-panel">
           <div className="auth-heading">
-            <span className="auth-eyebrow">YOUR STUDY, YOUR FLOW.</span>
-            <h1>Registration</h1>
-            <p>Create your account and organize your study journey.</p>
+            <span className="auth-eyebrow">{t.auth.eyebrow}</span>
+            <h1>{t.auth.registerTitle}</h1>
+            <p>{t.auth.registerSubtitle}</p>
           </div>
 
           <form
@@ -184,10 +182,10 @@ function AuthPage({ onAuthenticated }: Props) {
             onSubmit={(event) => handleSubmit(event, 'register')}
           >
             <label>
-              Full Name
+              {t.auth.fullName}
               <input
                 type="text"
-                placeholder="Enter your full name"
+                placeholder={t.auth.fullNamePlaceholder}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="name"
@@ -196,10 +194,10 @@ function AuthPage({ onAuthenticated }: Props) {
             </label>
 
             <label>
-              Email Address
+              {t.auth.email}
               <input
                 type="email"
-                placeholder="name@example.com"
+                placeholder={t.auth.emailPlaceholder}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
@@ -208,11 +206,11 @@ function AuthPage({ onAuthenticated }: Props) {
             </label>
 
             <label>
-              Password
+              {t.auth.password}
               <div className="auth-password">
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Create a password"
+                  placeholder={t.auth.passwordRegisterPlaceholder}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="new-password"
@@ -224,16 +222,16 @@ function AuthPage({ onAuthenticated }: Props) {
                   type="button"
                   onClick={() => setShowPassword((previous) => !previous)}
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? t.auth.hide : t.auth.show}
                 </button>
               </div>
             </label>
 
             <label>
-              Confirm Password
+              {t.auth.confirmPassword}
               <input
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Confirm your password"
+                placeholder={t.auth.confirmPasswordPlaceholder}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 autoComplete="new-password"
@@ -243,9 +241,7 @@ function AuthPage({ onAuthenticated }: Props) {
             </label>
 
             {password !== confirmPassword && confirmPassword && (
-              <p className="auth-error">
-                Password confirmation does not match.
-              </p>
+              <p className="auth-error">{t.auth.passwordMismatchErr}</p>
             )}
 
             {mode === 'register' && message && (
@@ -257,14 +253,12 @@ function AuthPage({ onAuthenticated }: Props) {
               type="submit"
               disabled={loading || password !== confirmPassword}
             >
-              {loading ? 'Please wait...' : 'Create Account'}
+              {loading ? t.auth.pleaseWait : t.auth.createAccountButton}
               {!loading && <span>→</span>}
             </button>
           </form>
 
-          <p className="auth-footer">
-            © 2026 StudyFlow. Your Study, Your Flow.
-          </p>
+          <p className="auth-footer">{t.auth.footer}</p>
         </div>
 
         {/* SLIDING PURPLE PANEL */}
@@ -272,26 +266,26 @@ function AuthPage({ onAuthenticated }: Props) {
           <div className="auth-overlay-content">
             {mode === 'login' ? (
               <>
-                <h2>Hello, Welcome!</h2>
-                <p>Don't have an account yet?</p>
+                <h2>{t.auth.overlayNewTitle}</h2>
+                <p>{t.auth.overlayNewDesc}</p>
                 <button
                   type="button"
                   className="auth-outline-button"
                   onClick={() => changeMode('register')}
                 >
-                  Register
+                  {t.auth.overlayRegisterBtn}
                 </button>
               </>
             ) : (
               <>
-                <h2>Welcome Back!</h2>
-                <p>Already have an account?</p>
+                <h2>{t.auth.overlayBackTitle}</h2>
+                <p>{t.auth.overlayBackDesc}</p>
                 <button
                   type="button"
                   className="auth-outline-button"
                   onClick={() => changeMode('login')}
                 >
-                  Login
+                  {t.auth.overlayLoginBtn}
                 </button>
               </>
             )}

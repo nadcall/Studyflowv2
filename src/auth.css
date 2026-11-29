@@ -389,4 +389,30 @@
     animation: none;
   }
 }
-  
+
+.auth-flag-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  background: rgba(23, 21, 34, 0.85);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s;
+}
+
+.auth-flag-toggle:hover {
+  transform: scale(1.08);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.auth-flag-toggle:active {
+  transform: scale(0.92);
+}
