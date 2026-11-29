@@ -1,0 +1,430 @@
+.spin-page {
+  animation: spinPageFade .35s ease;
+}
+
+.spin-header {
+  margin-bottom: 28px;
+}
+
+.spin-eyebrow {
+  color: var(--purple-light);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.spin-header h1 {
+  margin: 8px 0;
+  color: var(--text);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.spin-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.spin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, .8fr);
+  gap: 22px;
+}
+
+.spin-wheel-panel,
+.spin-options-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 26px;
+}
+
+.spin-wheel-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spin-wheel-wrapper {
+  width: 360px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 24px;
+}
+
+.spin-wheel {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  border: 7px solid var(--surface-light);
+  box-shadow: 0 0 35px rgba(94, 2, 155, 0.35);
+  transition: transform 4.5s cubic-bezier(.12, .75, .15, 1);
+  overflow: hidden;
+}
+
+/* Saat kosong, rotasi direset tanpa animasi putar balik */
+.spin-wheel.empty {
+  box-shadow: none;
+  border-style: dashed;
+  transition: none;
+}
+
+.spin-wheel-empty {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 62%;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.spin-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spin-pointer {
+  position: absolute;
+  z-index: 5;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 30px solid #F5D0FE;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .3));
+}
+
+.spin-center {
+  position: absolute;
+  z-index: 4;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 5px solid var(--purple-light);
+  display: grid;
+  place-items: center;
+  color: var(--purple-light);
+  font-weight: 900;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .3);
+}
+
+.spin-button {
+  width: 100%;
+  max-width: 300px;
+  padding: 16px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #8B5CF6, #6536C5);
+  color: white;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+
+.spin-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(139, 92, 246, .3);
+}
+
+.spin-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.spin-result {
+  min-height: 125px;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 15px;
+  background: var(--surface-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+}
+
+.spin-placeholder {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.spin-winner {
+  width: 100%;
+  animation: winnerReveal .55s cubic-bezier(.2, .8, .2, 1);
+}
+
+.spin-result-label {
+  color: var(--purple-light);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.spin-winner h2 {
+  color: var(--text);
+  font-size: 32px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.spin-winner p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 18px;
+}
+
+.spin-winner-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.spin-winner-actions button {
+  flex: 1;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter .2s, transform .2s;
+}
+
+.spin-winner-actions button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.spin-delete-winner {
+  background: #7e0321;
+}
+
+.spin-continue {
+  background: #062ba5;
+}
+
+.spin-options-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.spin-options-heading h2 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 19px;
+}
+
+.spin-options-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.spin-reset {
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.spin-reset:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.spin-input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.spin-input-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  outline: none;
+  background: var(--surface-light);
+  color: var(--text);
+}
+
+.spin-input-row input:focus {
+  border-color: var(--purple);
+}
+
+.spin-input-row input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.spin-input-row button {
+  width: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--purple);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.spin-input-row button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.spin-shuffle {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-light);
+  color: var(--purple-light);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.spin-shuffle span {
+  font-size: 19px;
+  margin-right: 7px;
+}
+
+.spin-shuffle:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.spin-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple) transparent;
+}
+
+.spin-option-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.spin-option-list::-webkit-scrollbar-thumb {
+  background: var(--purple);
+  border-radius: 6px;
+}
+
+.spin-option-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.spin-option-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-light);
+  color: var(--text);
+}
+
+.spin-option-item span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.spin-option-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--purple-light);
+}
+
+.spin-option-item button {
+  border: none;
+  background: transparent;
+  color: #F87171;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.spin-option-item button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.spin-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.spin-tip {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 17px;
+  text-align: center;
+}
+
+@keyframes spinPageFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes winnerReveal {
+  0% { opacity: 0; transform: scale(.7) translateY(12px); }
+  70% { transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 850px) {
+  .spin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .spin-wheel-wrapper {
+    width: 290px;
+  }
+
+  .spin-wheel-panel,
+  .spin-options-panel {
+    padding: 17px;
+  }
+
+  .spin-header h1 {
+    font-size: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-page,
+  .spin-winner {
+    animation: none;
+  }
+}

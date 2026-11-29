@@ -1,0 +1,427 @@
+/* Tambahan StudyFlow: form, Calendar, Notes (pakai variabel dari App.css) */
+
+.assignment-form select,
+.assignment-form textarea {
+  width: 100%;
+  padding: 13px;
+  color: var(--text);
+  background: #1A1925;
+  border: 1px solid #343145;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.assignment-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.assignment-form textarea:focus,
+.assignment-form select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.assignment-form textarea::placeholder {
+  color: #696679;
+}
+
+.assignment-form input[type='color'] {
+  height: 46px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.add-button:disabled,
+.assignment-form select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.assignment-form + .panel-description {
+  margin: 18px 0 0;
+}
+
+.overdue {
+  color: #FF9BAF !important;
+}
+
+/* CALENDAR */
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.calendar-header h2 {
+  margin: 0;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-dayname {
+  padding: 6px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.calendar-cell {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text);
+  background: rgba(30, 26, 44, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.calendar-cell.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.calendar-cell:not(.empty):hover {
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.calendar-cell.today {
+  border-color: var(--purple-light);
+}
+
+.calendar-cell.selected {
+  background: rgba(139, 92, 246, 0.25);
+  border-color: var(--purple);
+}
+
+.calendar-dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.calendar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* NOTES */
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.note-card {
+  padding: 20px;
+  background: rgba(30, 26, 44, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.note-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.note-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.note-card p {
+  margin: 14px 0 0;
+  color: #C5C1D2;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .calendar-cell {
+    min-height: 42px;
+    font-size: 11px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+}
+
+/* AUTH, AVATAR, PROFILE MENU */
+
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.avatar {
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+button.dropdown-option {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.dropdown-option:hover {
+  background: rgba(139, 92, 246, 0.12);
+}
+
+/* NOTES: tampilan kartu catatan, editor, dan detail */
+
+.notes-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.notes-library-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.notes-library-header .panel-description {
+  margin-bottom: 16px;
+}
+
+.notes-add-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.notes-folder-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, background 0.25s;
+}
+
+.notes-folder-card:hover,
+.notes-folder-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(167, 139, 250, 0.45);
+  background: rgba(45, 36, 65, 0.85);
+  outline: none;
+}
+
+.notes-folder-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.notes-folder-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.16);
+  color: var(--purple-soft);
+  font-size: 18px;
+}
+
+.notes-folder-icon.large {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  font-size: 24px;
+}
+
+.notes-folder-arrow {
+  color: var(--purple-light);
+  font-size: 14px;
+}
+
+.notes-folder-card .notes-folder-description {
+  flex: 1;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.notes-folder-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.notes-folder-footer span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.notes-editor-label {
+  color: var(--purple-light);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.notes-back-button {
+  padding: 9px 12px;
+  color: var(--purple-soft);
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.notes-back-button:hover {
+  background: rgba(139, 92, 246, 0.25);
+}
+
+.assignment-form textarea.notes-content-input {
+  min-height: 220px;
+}
+
+.notes-form-actions,
+.notes-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notes-form-actions .add-button {
+  flex: 1;
+}
+
+.notes-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 0 18px;
+}
+
+.notes-detail-title h2 {
+  margin: 8px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.notes-detail-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.notes-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.notes-detail-meta span {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--purple-soft);
+  font-size: 10px;
+}
+
+.notes-content {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: rgba(30, 26, 44, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.notes-content h3 {
+  margin: 0 0 12px;
+  color: var(--purple-soft);
+  font-size: 13px;
+}
+
+.notes-content p {
+  margin: 0;
+  color: #C5C1D2;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .notes-library-header {
+    flex-direction: column;
+  }
+
+  .notes-add-button {
+    width: 100%;
+  }
+}

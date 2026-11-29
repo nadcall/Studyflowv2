@@ -1,0 +1,243 @@
+.settings-page {
+  display: grid;
+  gap: 25px;
+  animation: fadeUp 0.4s ease both;
+}
+
+.settings-heading h1 {
+  margin: 12px 0 8px;
+  font-family: Manrope, sans-serif;
+  font-size: 30px;
+  letter-spacing: -1px;
+  color: var(--text);
+}
+
+.settings-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-section {
+  padding: 25px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.settings-section-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 21px;
+}
+
+.settings-section-heading h2 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.settings-section-heading p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.theme-option {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.theme-option:hover {
+  transform: translateY(-2px);
+}
+
+.theme-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-bg);
+}
+
+.theme-preview {
+  height: 85px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 26px;
+}
+
+.theme-preview-dark {
+  background: linear-gradient(135deg, #0B0B12, #29213D);
+  color: #C4B5FD;
+}
+
+.theme-preview-light {
+  background: linear-gradient(135deg, #FFFFFF, #E9E5F1);
+  color: #7044D5;
+}
+
+.theme-preview-system {
+  background: linear-gradient(90deg, #171522 50%, #F2F0F7 50%);
+  color: var(--accent);
+}
+
+.theme-option-info {
+  display: grid;
+  gap: 4px;
+}
+
+.theme-option-info strong {
+  font-size: 13px;
+}
+
+.theme-option-info small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.theme-radio {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+}
+
+.accent-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.accent-option {
+  position: relative;
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.accent-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.accent-swatch {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.accent-check {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.accent-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 22px;
+  padding: 17px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.accent-demo strong {
+  font-size: 12px;
+}
+
+.accent-demo p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.accent-demo-button {
+  padding: 10px 14px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: default;
+}
+
+.settings-footnote {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .settings-section {
+    padding: 18px;
+  }
+
+  .theme-options {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-option {
+    grid-template-columns: 75px 1fr;
+    align-items: center;
+  }
+
+  .theme-preview {
+    height: 60px;
+  }
+
+  .accent-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .accent-demo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
