@@ -61,6 +61,22 @@ const menus: { name: Page; icon: string }[] = [
   { name: 'Calculator', icon: '⊞' },
 ]
 
+const mobilePrimaryPages: Page[] = [
+  'Dashboard',
+  'My Courses',
+  'Assignments',
+  'Pomodoro',
+]
+
+const mobileSecondaryPages: { name: Page; icon: string }[] = [
+  { name: 'Calendar', icon: '◷' },
+  { name: 'Notes', icon: '▧' },
+  { name: 'Spin', icon: '✳' },
+  { name: 'Reminders', icon: '♧' },
+  { name: 'Calculator', icon: '⊞' },
+  { name: 'Settings', icon: '⚙' },
+]
+
 // Baca list dari localStorage dengan aman (pastikan hasilnya array)
 function loadList<T>(key: string): T[] {
   try {
@@ -85,6 +101,7 @@ function App() {
   const [activePage, setActivePage] = useState<Page>('Dashboard')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
   const [userId, setUserId] = useState('')
   const [showProfile, setShowProfile] = useState(false)
   const [userProfile, setUserProfile] = useState<AppProfile | null>(null)
@@ -161,6 +178,25 @@ function App() {
   const [courseColor, setCourseColor] = useState('#8B5CF6')
   const [editingId, setEditingId] = useState<number | null>(null)
 
+  // INTERACTIVE DASHBOARD STATE
+  const [dashFilter, setDashFilter] = useState<'all' | 'pending' | 'done'>('all')
+  const [dashCourseFilter, setDashCourseFilter] = useState<string | null>(null)
+  const [quickTaskOpen, setQuickTaskOpen] = useState(false)
+  const [quickCourseName, setQuickCourseName] = useState('')
+  const [heroImgFailed, setHeroImgFailed] = useState(false)
+  const [focusImgFailed, setFocusImgFailed] = useState(false)
+
+  const [focusMinutes, setFocusMinutes] = useState<15 | 25 | 45>(25)
+  const [focusSecondsLeft, setFocusSecondsLeft] = useState(25 * 60)
+  const [focusRunning, setFocusRunning] = useState(false)
+  const [mobileWidgetTab, setMobileWidgetTab] = useState<
+    'focus' | 'scratchpad' | 'upcoming'
+  >('focus')
+
+  const [scratchpad, setScratchpad] = useState<string>(
+    () => localStorage.getItem('studyflow-scratchpad') || ''
+  )
+
   useEffect(() => {
     if (!assignmentsReady) return
     localStorage.setItem('studyflow-assignments', JSON.stringify(assignments))
@@ -174,6 +210,24 @@ function App() {
   useEffect(() => {
     localStorage.setItem('studyflow-reminders', JSON.stringify(reminders))
   }, [reminders])
+
+  useEffect(() => {
+    localStorage.setItem('studyflow-scratchpad', scratchpad)
+  }, [scratchpad])
+
+  useEffect(() => {
+    if (!focusRunning) return
+    const timer = window.setInterval(() => {
+      setFocusSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setFocusRunning(false)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [focusRunning])
 
   // AUTHENTICATION
   useEffect(() => {
@@ -436,6 +490,7 @@ function App() {
     }
 
     setProfileOpen(false)
+    setMobileSheetOpen(false)
     setShowProfile(false)
     setShowProfileCard(false)
     setUserProfile(null)
@@ -708,6 +763,10 @@ function App() {
     (item) => item.status === 'Completed'
   ).length
 
+  const inProgressCount = assignments.filter(
+    (item) => item.status === 'In Progress'
+  ).length
+
   const pendingCount = assignments.length - completedCount
 
   const progressPercent =
@@ -721,11 +780,92 @@ function App() {
     a.deadline.localeCompare(b.deadline)
   )
 
-  const recentAssignments = [...assignments]
-    .sort((a, b) => b.id - a.id)
+  const filteredDashAssignments = sortedAssignments
+    .filter((item) => {
+      if (dashCourseFilter && item.course !== dashCourseFilter) return false
+      if (dashFilter === 'pending') return item.status !== 'Completed'
+      if (dashFilter === 'done') return item.status === 'Completed'
+      return true
+    })
+    .slice(0, 5)
+
+  const upcomingReminders = [...reminders]
+    .filter((item) => `${item.date}T${item.time}` >= new Date().toISOString().slice(0, 16))
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))
     .slice(0, 3)
 
+  const currentHour = new Date().getHours()
   const displayName = userProfile?.display_name || t.common.student
+  const dynamicGreeting =
+    currentHour < 12
+      ? t.dashboard.greetMorning(displayName)
+      : currentHour < 18
+        ? t.dashboard.greetAfternoon(displayName)
+        : t.dashboard.greetEvening(displayName)
+
+  const formattedToday = new Intl.DateTimeFormat(t.dashboard.locale, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date())
+
+  const ringRadius = 42
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const ringOffset =
+    ringCircumference - (progressPercent / 100) * ringCircumference
+
+  const focusMinsDisplay = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0')
+  const focusSecsDisplay = String(focusSecondsLeft % 60).padStart(2, '0')
+
+  function selectFocusPreset(minutes: 15 | 25 | 45) {
+    setFocusRunning(false)
+    setFocusMinutes(minutes)
+    setFocusSecondsLeft(minutes * 60)
+  }
+
+  function getNextStatus(status: Status): Status {
+    if (status === 'Not Started') return 'In Progress'
+    if (status === 'In Progress') return 'Completed'
+    return 'Not Started'
+  }
+
+  async function handleQuickCourseCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = quickCourseName.trim()
+    if (!name || !userId || !coursesReady) return
+    const exists = courses.some((c) => c.name.toLowerCase() === name.toLowerCase())
+    if (exists) {
+      setCourse(name)
+      setQuickCourseName('')
+      return
+    }
+    const { data, error } = await supabase
+      .from('courses')
+      .insert({
+        user_id: userId,
+        name,
+        lecturer: '',
+        color: '#8B5CF6',
+      })
+      .select('id')
+      .single()
+
+    if (error) {
+      window.alert(t.courses.errSave(error.message))
+      return
+    }
+    const created: Course = {
+      id: Date.now(),
+      dbId: data.id,
+      name,
+      lecturer: '',
+      color: '#8B5CF6',
+    }
+    setCourses((prev) => [...prev, created])
+    setCourse(name)
+    setQuickCourseName('')
+  }
+
   const avatarContent = userProfile?.avatar_url ? (
     <img src={userProfile.avatar_url} alt="Avatar" />
   ) : (
@@ -742,6 +882,13 @@ function App() {
 
   return (
     <div className="app">
+      <div className="app-backdrop" aria-hidden="true">
+        <div className="app-aurora" />
+        <div className="app-backdrop-grid" />
+        <div className="app-orb app-orb-one" />
+        <div className="app-orb app-orb-two" />
+        <div className="app-orb app-orb-three" />
+      </div>
       {showProfile && userId && (
         <ProfilePage
           userId={userId}
@@ -764,8 +911,10 @@ function App() {
 
       <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="brand">
-          <div className="brand-icon">S</div>
-          {!sidebarCollapsed && <span>StudyFlow</span>}
+          <span className="brand-wordmark">
+            <span className="brand-wordmark-study">Study</span>
+            <span className="brand-wordmark-flow">Flow</span>
+          </span>
 
           <button
             className="sidebar-toggle"
@@ -778,7 +927,20 @@ function App() {
               sidebarCollapsed ? t.nav.expandSidebar : t.nav.collapseSidebar
             }
           >
-            {sidebarCollapsed ? '›' : '‹'}
+            <svg
+              className={`sidebar-chevron ${sidebarCollapsed ? 'is-collapsed' : ''}`}
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
           </button>
         </div>
 
@@ -890,6 +1052,126 @@ function App() {
         </div>
       </aside>
 
+      {/* MOBILE BOTTOM NAVIGATION & INTERACTIVE SHEET */}
+      <nav className="mobile-bottom-bar" aria-label="Mobile navigation">
+        {mobilePrimaryPages.map((pageName) => {
+          const item = menus.find((m) => m.name === pageName)!
+          const isActive = activePage === pageName && !mobileSheetOpen
+          return (
+            <button
+              key={pageName}
+              type="button"
+              className={`mobile-nav-btn ${isActive ? 'active' : ''}`}
+              onClick={() => {
+                setMobileSheetOpen(false)
+                setActivePage(pageName)
+              }}
+            >
+              <span className="mobile-nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="mobile-nav-label">{t.nav[pageName]}</span>
+            </button>
+          )
+        })}
+
+        <button
+          type="button"
+          className={`mobile-nav-btn ${
+            mobileSheetOpen || !mobilePrimaryPages.includes(activePage)
+              ? 'active'
+              : ''
+          }`}
+          aria-expanded={mobileSheetOpen}
+          onClick={() => setMobileSheetOpen((prev) => !prev)}
+        >
+          <span className="mobile-nav-icon" aria-hidden="true">
+            ⋮⋮
+          </span>
+          <span className="mobile-nav-label">{t.nav.More}</span>
+        </button>
+      </nav>
+
+      {mobileSheetOpen && (
+        <div
+          className="mobile-sheet-backdrop"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <section
+            className="mobile-sheet"
+            aria-label={t.nav.moreMenuTitle}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mobile-sheet-handle" aria-hidden="true" />
+
+            <div className="mobile-sheet-header">
+              <div>
+                <span className="eyebrow">{t.topbar.workspace}</span>
+                <h3>{t.nav.moreMenuTitle}</h3>
+              </div>
+              <button
+                type="button"
+                className="mobile-sheet-close"
+                aria-label={t.common.close}
+                onClick={() => setMobileSheetOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="mobile-sheet-account"
+              onClick={() => {
+                setMobileSheetOpen(false)
+                setShowProfileCard(true)
+              }}
+            >
+              <div className="avatar">{avatarContent}</div>
+              <div className="mobile-sheet-account-info">
+                <strong>{displayName}</strong>
+                <small>@{userProfile?.username || 'student'}</small>
+              </div>
+              <span className="mobile-sheet-account-pill">
+                {t.profileMenu.myProfile}
+              </span>
+            </button>
+
+            <div className="mobile-sheet-grid">
+              {mobileSecondaryPages.map((item, idx) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  style={{ animationDelay: `${idx * 0.03}s` }}
+                  className={`mobile-sheet-tile ${
+                    activePage === item.name ? 'active' : ''
+                  }`}
+                  onClick={() => {
+                    setActivePage(item.name)
+                    setMobileSheetOpen(false)
+                  }}
+                >
+                  <span className="mobile-sheet-tile-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="mobile-sheet-tile-label">
+                    {t.nav[item.name]}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="mobile-sheet-signout"
+              onClick={() => void handleSignOut()}
+            >
+              {t.profileMenu.signOut}
+            </button>
+          </section>
+        </div>
+      )}
+
       <main className="main">
         <header className="topbar">
           <span className="breadcrumb">
@@ -898,78 +1180,225 @@ function App() {
           <div className="topbar-right">
             <LanguageToggle />
             <span className="date">{t.topbar.learningSpace}</span>
-            <div className="avatar">{avatarContent}</div>
+            <button
+              type="button"
+              className="avatar avatar-btn"
+              aria-label={t.profileMenu.myProfile}
+              onClick={() => setShowProfileCard(true)}
+            >
+              {avatarContent}
+            </button>
           </div>
         </header>
 
         <section className="content">
+          <div className="page-stage" key={activePage}>
           {/* DASHBOARD */}
           {activePage === 'Dashboard' && (
             <div className="dashboard-view">
-              <div className="welcome">
-                <div>
-                  <span className="eyebrow">{t.dashboard.eyebrow}</span>
-                  <h1>{t.dashboard.greeting(displayName)}</h1>
+              <div className="dashboard-hero">
+                {!heroImgFailed && (
+                  <img
+                    src="/src/assets/images/hero_study_desk_id_1796292506922.jpg"
+                    alt="Suasana meja belajar nyaman di Indonesia saat senja"
+                    className="dashboard-hero-photo"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                  />
+                )}
+                <div className="dashboard-hero-scrim" aria-hidden="true" />
+
+                <div className="dashboard-hero-body">
+                  <div className="dashboard-hero-meta">
+                    <span>{t.dashboard.eyebrow}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formattedToday}</span>
+                  </div>
+                  <h1>{dynamicGreeting}</h1>
                   <p>{t.dashboard.subtitle}</p>
+
+                  <div className="dashboard-hero-actions">
+                    <button
+                      type="button"
+                      className="hero-primary-btn"
+                      onClick={() => setQuickTaskOpen((prev) => !prev)}
+                    >
+                      {quickTaskOpen
+                        ? t.dashboard.closeQuickTaskBtn
+                        : t.dashboard.quickTaskBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className="hero-secondary-btn"
+                      onClick={() => {
+                        if (!focusRunning) {
+                          setFocusRunning(true)
+                        } else {
+                          setActivePage('Pomodoro')
+                        }
+                      }}
+                    >
+                      {t.dashboard.startFocusBtn}
+                    </button>
+                  </div>
                 </div>
-                <div className="welcome-decoration">✦</div>
               </div>
 
-              <div className="dashboard-bento">
-                <div className="dashboard-left">
-                  <div className="dashboard-overview">
-                    <div className="overview-header">
-                      <div>
-                        <span className="eyebrow">
-                          {t.dashboard.performanceEyebrow}
-                        </span>
-                        <h2>{t.dashboard.learningProgress}</h2>
-                        <p>{t.dashboard.learningProgressDesc}</p>
-                      </div>
-                      <div className="progress-number">{progressPercent}%</div>
-                    </div>
-
-                    <div className="progress-track">
-                      <div
-                        className="progress-fill"
-                        style={{ width: `${progressPercent}%` }}
+              {quickTaskOpen && (
+                <div className="quick-task-drawer">
+                  {courses.length === 0 ? (
+                    <form
+                      className="quick-task-form"
+                      onSubmit={(e) => void handleQuickCourseCreate(e)}
+                    >
+                      <input
+                        type="text"
+                        value={quickCourseName}
+                        onChange={(e) => setQuickCourseName(e.target.value)}
+                        placeholder={t.dashboard.quickCoursePlaceholder}
+                        required
                       />
+                      <button type="submit" className="add-button">
+                        {t.dashboard.quickCourseSubmit}
+                      </button>
+                    </form>
+                  ) : (
+                    <form
+                      className="quick-task-form"
+                      onSubmit={(e) => {
+                        void addAssignment(e)
+                        setQuickTaskOpen(false)
+                      }}
+                    >
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder={t.dashboard.quickAddPlaceholder}
+                        required
+                      />
+                      <select
+                        value={course}
+                        onChange={(e) => setCourse(e.target.value)}
+                        required
+                      >
+                        <option value="">{t.assignments.selectCourse}</option>
+                        {courses.map((item) => (
+                          <option key={item.id} value={item.name}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="date"
+                        value={deadline}
+                        onChange={(e) => setDeadline(e.target.value)}
+                        required
+                      />
+                      <button type="submit" className="add-button">
+                        {t.dashboard.quickAddSubmit}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              <div className="dashboard-bento">
+                <div className="dashboard-overview">
+                  <div className="overview-ring-row">
+                    <div className="progress-ring-wrap">
+                      <svg className="progress-ring" viewBox="0 0 104 104" aria-hidden="true">
+                        <circle
+                          className="progress-ring-track"
+                          cx="52"
+                          cy="52"
+                          r={ringRadius}
+                        />
+                        <circle
+                          className="progress-ring-fill"
+                          cx="52"
+                          cy="52"
+                          r={ringRadius}
+                          strokeDasharray={ringCircumference}
+                          strokeDashoffset={ringOffset}
+                        />
+                      </svg>
+                      <div className="progress-ring-label">{progressPercent}%</div>
                     </div>
 
-                    <div className="progress-footer">
-                      <span>{t.dashboard.completedCount(completedCount)}</span>
-                      <span>
-                        {t.dashboard.totalAssignments(assignments.length)}
-                      </span>
+                    <div className="overview-ring-info">
+                      <span className="eyebrow">{t.dashboard.performanceEyebrow}</span>
+                      <h2>{t.dashboard.learningProgress}</h2>
+                      <p>{t.dashboard.learningProgressDesc}</p>
+                      <div className="overview-mini-metrics">
+                        <div>
+                          <strong className="tabular-nums">{courses.length}</strong>
+                          <span>{t.dashboard.activeCourses}</span>
+                        </div>
+                        <div>
+                          <strong className="tabular-nums">{inProgressCount}</strong>
+                          <span>{t.status['In Progress']}</span>
+                        </div>
+                        <div>
+                          <strong className="tabular-nums">{completedCount}</strong>
+                          <span>{t.dashboard.completed}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="stats">
-                    <div className="stat-card">
-                      <span className="stat-label">
-                        {t.dashboard.activeCourses}
-                      </span>
-                      <h2>{courses.length}</h2>
-                      <span className="stat-note">
-                        {t.dashboard.activeCoursesNote}
-                      </span>
+                  <div className="course-workload">
+                    <div className="course-workload-head">
+                      <span className="eyebrow">{t.dashboard.courseDistribution}</span>
+                      {dashCourseFilter && (
+                        <button
+                          type="button"
+                          className="text-action-btn"
+                          onClick={() => setDashCourseFilter(null)}
+                        >
+                          {t.dashboard.filterAll} ×
+                        </button>
+                      )}
                     </div>
-                    <div className="stat-card">
-                      <span className="stat-label">
-                        {t.dashboard.pendingTasks}
-                      </span>
-                      <h2>{pendingCount}</h2>
-                      <span className="stat-note">
-                        {t.dashboard.pendingTasksNote}
-                      </span>
-                    </div>
-                    <div className="stat-card">
-                      <span className="stat-label">{t.dashboard.completed}</span>
-                      <h2>{completedCount}</h2>
-                      <span className="stat-note">
-                        {t.dashboard.completedNote}
-                      </span>
-                    </div>
+
+                    {courses.length === 0 ? (
+                      <div className="course-workload-empty">
+                        <span>{t.dashboard.noCoursesHint}</span>
+                        <button
+                          type="button"
+                          className="view-all-button"
+                          onClick={() => setActivePage('My Courses')}
+                        >
+                          {t.dashboard.addCourseAction}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="course-chip-row">
+                        {courses.map((c) => {
+                          const count = assignments.filter((a) => a.course === c.name).length
+                          const active = dashCourseFilter === c.name
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              className={`course-filter-btn ${active ? 'active' : ''}`}
+                              onClick={() =>
+                                setDashCourseFilter((prev) =>
+                                  prev === c.name ? null : c.name
+                                )
+                              }
+                            >
+                              <span
+                                className="course-swatch"
+                                style={{ background: c.color }}
+                              />
+                              <span className="course-filter-name">{c.name}</span>
+                              <span className="course-filter-count tabular-nums">{count}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -979,39 +1408,68 @@ function App() {
                       <span className="eyebrow">{t.dashboard.stayOrganized}</span>
                       <h2>{t.dashboard.recentAssignments}</h2>
                     </div>
-                    <button
-                      className="view-all-button"
-                      type="button"
-                      onClick={() => setActivePage('Assignments')}
-                    >
-                      {t.dashboard.viewAll}
-                    </button>
+                    <div className="recent-controls">
+                      <div className="segmented-tabs" role="tablist">
+                        <button
+                          type="button"
+                          className={dashFilter === 'all' ? 'active' : ''}
+                          onClick={() => setDashFilter('all')}
+                        >
+                          {t.dashboard.filterAll}
+                        </button>
+                        <button
+                          type="button"
+                          className={dashFilter === 'pending' ? 'active' : ''}
+                          onClick={() => setDashFilter('pending')}
+                        >
+                          {t.dashboard.filterPending}
+                        </button>
+                        <button
+                          type="button"
+                          className={dashFilter === 'done' ? 'active' : ''}
+                          onClick={() => setDashFilter('done')}
+                        >
+                          {t.dashboard.filterDone}
+                        </button>
+                      </div>
+                      <button
+                        className="view-all-button"
+                        type="button"
+                        onClick={() => setActivePage('Assignments')}
+                      >
+                        {t.dashboard.viewAll}
+                      </button>
+                    </div>
                   </div>
 
-                  {recentAssignments.length === 0 ? (
+                  {filteredDashAssignments.length === 0 ? (
                     <div className="recent-empty">
                       <p>{t.dashboard.noAssignments}</p>
                       <button
                         className="view-all-button"
                         type="button"
-                        onClick={() => setActivePage('Assignments')}
+                        onClick={() => setQuickTaskOpen(true)}
                       >
                         {t.dashboard.addFirstAssignment}
                       </button>
                     </div>
                   ) : (
                     <div className="recent-list">
-                      {recentAssignments.map((item) => (
+                      {filteredDashAssignments.map((item) => (
                         <div className="recent-item" key={item.id}>
                           <div className="recent-item-info">
                             <strong>{item.title}</strong>
-                            <small>
-                              {item.course} · {t.dashboard.deadlinePrefix}:{' '}
-                              {item.deadline}
+                            <small className="tabular-nums">
+                              {item.course} · {t.dashboard.deadlinePrefix}: {item.deadline}
                             </small>
                           </div>
-                          <span
-                            className={`status-pill ${
+                          <button
+                            type="button"
+                            title={t.dashboard.cycleStatusHint}
+                            onClick={() =>
+                              void changeStatus(item.id, getNextStatus(item.status))
+                            }
+                            className={`status-cycle-btn ${
                               item.status === 'Completed'
                                 ? 'status-completed'
                                 : item.status === 'In Progress'
@@ -1020,7 +1478,182 @@ function App() {
                             }`}
                           >
                             {t.status[item.status]}
-                          </span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="mobile-widget-tabs" role="tablist">
+                <button
+                  type="button"
+                  className={mobileWidgetTab === 'focus' ? 'active' : ''}
+                  onClick={() => setMobileWidgetTab('focus')}
+                >
+                  ◴ {t.dashboard.tabFocus}
+                </button>
+                <button
+                  type="button"
+                  className={mobileWidgetTab === 'scratchpad' ? 'active' : ''}
+                  onClick={() => setMobileWidgetTab('scratchpad')}
+                >
+                  ▧ {t.dashboard.tabScratchpad}
+                </button>
+                <button
+                  type="button"
+                  className={mobileWidgetTab === 'upcoming' ? 'active' : ''}
+                  onClick={() => setMobileWidgetTab('upcoming')}
+                >
+                  ♧ {t.dashboard.tabUpcoming}
+                </button>
+              </div>
+
+              <div className="dashboard-interactive-row">
+                <div
+                  className={`focus-widget ${
+                    mobileWidgetTab === 'focus' ? 'is-mobile-active' : ''
+                  }`}
+                >
+                  {!focusImgFailed && (
+                    <img
+                      src="/src/assets/images/dashboard_focus_desk_id_1796292507471.jpg"
+                      alt="Meja kayu jati dengan headphone, jam pasir, dan kopi"
+                      className="focus-widget-photo"
+                      referrerPolicy="no-referrer"
+                      onError={() => setFocusImgFailed(true)}
+                    />
+                  )}
+                  <div className="focus-widget-scrim" aria-hidden="true" />
+                  <div className="focus-widget-content">
+                    <div className="focus-widget-top">
+                      <div>
+                        <span className="eyebrow">
+                          {focusRunning ? t.dashboard.focusRunning : t.dashboard.focusPaused}
+                        </span>
+                        <h3>{t.dashboard.focusTitle}</h3>
+                      </div>
+                      <button
+                        type="button"
+                        className="focus-link-btn"
+                        onClick={() => setActivePage('Pomodoro')}
+                      >
+                        {t.dashboard.openPomodoro}
+                      </button>
+                    </div>
+
+                    <div className="focus-clock tabular-nums">
+                      {focusMinsDisplay}:{focusSecsDisplay}
+                    </div>
+
+                    <div className="focus-widget-controls">
+                      <div className="focus-presets">
+                        {([15, 25, 45] as const).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            className={focusMinutes === m ? 'active' : ''}
+                            onClick={() => selectFocusPreset(m)}
+                          >
+                            {m}m
+                          </button>
+                        ))}
+                      </div>
+                      <div className="focus-actions">
+                        <button
+                          type="button"
+                          className="focus-play-btn"
+                          onClick={() => {
+                            if (focusSecondsLeft === 0) {
+                              setFocusSecondsLeft(focusMinutes * 60)
+                            }
+                            setFocusRunning((prev) => !prev)
+                          }}
+                        >
+                          {focusRunning ? t.pomodoro.pause : t.pomodoro.start}
+                        </button>
+                        <button
+                          type="button"
+                          className="focus-reset-btn"
+                          onClick={() => {
+                            setFocusRunning(false)
+                            setFocusSecondsLeft(focusMinutes * 60)
+                          }}
+                        >
+                          {t.pomodoro.reset}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className={`scratchpad-widget ${
+                    mobileWidgetTab === 'scratchpad' ? 'is-mobile-active' : ''
+                  }`}
+                >
+                  <div className="widget-header">
+                    <div>
+                      <span className="eyebrow">{t.dashboard.scratchpadSaved}</span>
+                      <h3>{t.dashboard.scratchpadTitle}</h3>
+                    </div>
+                    {scratchpad && (
+                      <button
+                        type="button"
+                        className="text-action-btn"
+                        onClick={() => setScratchpad('')}
+                      >
+                        {t.dashboard.scratchpadClear}
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    className="scratchpad-input"
+                    value={scratchpad}
+                    onChange={(e) => setScratchpad(e.target.value)}
+                    placeholder={t.dashboard.scratchpadPlaceholder}
+                  />
+                </div>
+
+                <div
+                  className={`upcoming-widget ${
+                    mobileWidgetTab === 'upcoming' ? 'is-mobile-active' : ''
+                  }`}
+                >
+                  <div className="widget-header">
+                    <div>
+                      <span className="eyebrow">{t.reminders.eyebrow}</span>
+                      <h3>{t.dashboard.upcomingTitle}</h3>
+                    </div>
+                    <button
+                      type="button"
+                      className="view-all-button"
+                      onClick={() => setActivePage('Reminders')}
+                    >
+                      {t.dashboard.viewAll}
+                    </button>
+                  </div>
+
+                  {upcomingReminders.length === 0 ? (
+                    <div className="upcoming-empty">
+                      <p>{t.dashboard.noUpcoming}</p>
+                      <button
+                        type="button"
+                        className="view-all-button"
+                        onClick={() => setActivePage('Reminders')}
+                      >
+                        {t.dashboard.addReminderBtn}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="upcoming-list">
+                      {upcomingReminders.map((rem) => (
+                        <div key={rem.id} className="upcoming-item">
+                          <strong>{rem.title}</strong>
+                          <small className="tabular-nums">
+                            {t.reminders.categories[rem.category]} · {rem.date} · {rem.time}
+                          </small>
                         </div>
                       ))}
                     </div>
@@ -1377,6 +2010,7 @@ function App() {
               onDelete={deleteReminder}
             />
           )}
+          </div>
         </section>
       </main>
     </div>

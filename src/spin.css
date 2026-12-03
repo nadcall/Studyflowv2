@@ -409,16 +409,29 @@
 
 @media (max-width: 480px) {
   .spin-wheel-wrapper {
-    width: 290px;
+    width: min(280px, 100%);
   }
 
   .spin-wheel-panel,
   .spin-options-panel {
-    padding: 17px;
+    padding: 16px;
   }
 
   .spin-header h1 {
-    font-size: 25px;
+    font-size: 24px;
+  }
+
+  .spin-options-heading {
+    flex-wrap: wrap;
+  }
+
+  .spin-winner-actions {
+    flex-direction: column;
+  }
+
+  .spin-winner-actions button,
+  .spin-button {
+    min-height: 44px;
   }
 }
 

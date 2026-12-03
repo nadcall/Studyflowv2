@@ -423,5 +423,17 @@ button.dropdown-option:hover {
 
   .notes-add-button {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .notes-editor-header,
+  .calendar-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .notes-detail-heading {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

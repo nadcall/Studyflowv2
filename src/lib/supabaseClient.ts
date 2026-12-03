@@ -55,7 +55,7 @@ function createId() {
 
 function createMockSupabase() {
   console.warn(
-    '[nothing. by nad] Supabase env vars missing — using local in-browser fallback.',
+    '[nothing by nad] Supabase env vars missing — using local in-browser fallback.',
   )
 
   const SESSION_KEY = 'studyflow-mock-session'

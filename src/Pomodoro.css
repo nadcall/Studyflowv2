@@ -158,16 +158,27 @@
 
 @media (max-width: 600px) {
   .pomodoro-card {
-    padding: 28px 16px;
+    padding: 24px 16px;
+  }
+
+  .pomodoro-modes,
+  .pomodoro-controls {
+    flex-wrap: wrap;
+  }
+
+  .pomodoro-modes button,
+  .pomodoro-controls button {
+    min-height: 44px;
+    padding: 10px 18px;
   }
 
   .pomodoro-progress {
-    width: 220px;
-    height: 220px;
+    width: 210px;
+    height: 210px;
   }
 
   .pomodoro-time span {
-    font-size: 40px;
+    font-size: 38px;
   }
 
   .pomodoro-header h1 {

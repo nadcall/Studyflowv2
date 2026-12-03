@@ -11,10 +11,21 @@ type Props = {
   onAuthenticated: () => void
 }
 
+const AUTH_ATELIER_IMG = '/src/assets/images/auth_study_atelier_id_1796292508076.jpg'
+
+function getPasswordScore(pw: string): 0 | 1 | 2 | 3 {
+  if (!pw) return 0
+  if (pw.length < 8) return 1
+  const hasMix = /[a-z]/.test(pw) && /[A-Z0-9!@#$%^&*]/.test(pw)
+  if (pw.length >= 10 && hasMix) return 3
+  return 2
+}
+
 function AuthPage({ onAuthenticated }: Props) {
   const { t } = useLanguage()
   const [mode, setMode] = useState<AuthMode>('login')
   const [showPassword, setShowPassword] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -22,6 +33,8 @@ function AuthPage({ onAuthenticated }: Props) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const passwordScore = getPasswordScore(password)
 
   function changeMode(nextMode: AuthMode) {
     setMode(nextMode)
@@ -94,15 +107,37 @@ function AuthPage({ onAuthenticated }: Props) {
 
   return (
     <main className="auth-page">
-      <div className="auth-decoration auth-decoration-one" />
-      <div className="auth-decoration auth-decoration-two" />
+      {/* CALM AMBIENT TWILIGHT BACKDROP */}
+      <div className="auth-ambient-glow auth-glow-indigo" aria-hidden="true" />
+      <div className="auth-ambient-glow auth-glow-amber" aria-hidden="true" />
+      <div className="auth-silk-sheen" aria-hidden="true" />
 
       <LanguageToggle className="auth-flag-toggle" />
 
       <section className={`auth-card ${mode === 'register' ? 'register-mode' : ''}`}>
-
         {/* LOGIN FORM */}
-        <div className="auth-panel login-panel">
+        <div className="auth-panel login-panel" aria-hidden={mode !== 'login'}>
+          <div className="auth-mode-switch" role="tablist">
+            <div
+              className={`auth-mode-indicator ${mode === 'register' ? 'is-register' : ''}`}
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              className={mode === 'login' ? 'active' : ''}
+              onClick={() => changeMode('login')}
+            >
+              {t.auth.loginButton}
+            </button>
+            <button
+              type="button"
+              className={mode === 'register' ? 'active' : ''}
+              onClick={() => changeMode('register')}
+            >
+              {t.auth.overlayRegisterBtn}
+            </button>
+          </div>
+
           <div className="auth-heading">
             <span className="auth-eyebrow">{t.auth.eyebrow}</span>
             <h1>{t.auth.loginTitle}</h1>
@@ -110,11 +145,12 @@ function AuthPage({ onAuthenticated }: Props) {
           </div>
 
           <form
+            key={`login-${mode}`}
             className="auth-form"
             onSubmit={(event) => handleSubmit(event, 'login')}
           >
-            <label>
-              {t.auth.email}
+            <label className="auth-field" style={{ animationDelay: '0.05s' }}>
+              <span>{t.auth.email}</span>
               <input
                 type="email"
                 placeholder={t.auth.emailPlaceholder}
@@ -125,8 +161,8 @@ function AuthPage({ onAuthenticated }: Props) {
               />
             </label>
 
-            <label>
-              {t.auth.password}
+            <label className="auth-field" style={{ animationDelay: '0.11s' }}>
+              <span>{t.auth.password}</span>
               <div className="auth-password">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -147,7 +183,7 @@ function AuthPage({ onAuthenticated }: Props) {
               </div>
             </label>
 
-            <div className="auth-extra">
+            <div className="auth-extra auth-field" style={{ animationDelay: '0.16s' }}>
               <span>{t.auth.extraNote}</span>
               <span className="auth-muted">{t.auth.secureAccess}</span>
             </div>
@@ -157,12 +193,13 @@ function AuthPage({ onAuthenticated }: Props) {
             )}
 
             <button
-              className="auth-submit"
+              className="auth-submit auth-field"
+              style={{ animationDelay: '0.2s' }}
               type="submit"
               disabled={loading}
             >
-              {loading ? t.auth.pleaseWait : t.auth.loginButton}
-              {!loading && <span>→</span>}
+              <span>{loading ? t.auth.pleaseWait : t.auth.loginButton}</span>
+              {!loading && <span className="auth-submit-arrow">→</span>}
             </button>
           </form>
 
@@ -170,7 +207,28 @@ function AuthPage({ onAuthenticated }: Props) {
         </div>
 
         {/* REGISTER FORM */}
-        <div className="auth-panel register-panel">
+        <div className="auth-panel register-panel" aria-hidden={mode !== 'register'}>
+          <div className="auth-mode-switch" role="tablist">
+            <div
+              className={`auth-mode-indicator ${mode === 'register' ? 'is-register' : ''}`}
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              className={mode === 'login' ? 'active' : ''}
+              onClick={() => changeMode('login')}
+            >
+              {t.auth.loginButton}
+            </button>
+            <button
+              type="button"
+              className={mode === 'register' ? 'active' : ''}
+              onClick={() => changeMode('register')}
+            >
+              {t.auth.overlayRegisterBtn}
+            </button>
+          </div>
+
           <div className="auth-heading">
             <span className="auth-eyebrow">{t.auth.eyebrow}</span>
             <h1>{t.auth.registerTitle}</h1>
@@ -178,11 +236,12 @@ function AuthPage({ onAuthenticated }: Props) {
           </div>
 
           <form
+            key={`register-${mode}`}
             className="auth-form"
             onSubmit={(event) => handleSubmit(event, 'register')}
           >
-            <label>
-              {t.auth.fullName}
+            <label className="auth-field" style={{ animationDelay: '0.04s' }}>
+              <span>{t.auth.fullName}</span>
               <input
                 type="text"
                 placeholder={t.auth.fullNamePlaceholder}
@@ -193,8 +252,8 @@ function AuthPage({ onAuthenticated }: Props) {
               />
             </label>
 
-            <label>
-              {t.auth.email}
+            <label className="auth-field" style={{ animationDelay: '0.09s' }}>
+              <span>{t.auth.email}</span>
               <input
                 type="email"
                 placeholder={t.auth.emailPlaceholder}
@@ -205,8 +264,8 @@ function AuthPage({ onAuthenticated }: Props) {
               />
             </label>
 
-            <label>
-              {t.auth.password}
+            <label className="auth-field" style={{ animationDelay: '0.14s' }}>
+              <span>{t.auth.password}</span>
               <div className="auth-password">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -225,10 +284,26 @@ function AuthPage({ onAuthenticated }: Props) {
                   {showPassword ? t.auth.hide : t.auth.show}
                 </button>
               </div>
+              {password.length > 0 && (
+                <div className="auth-strength">
+                  <div className="auth-strength-bars">
+                    <span className={passwordScore >= 1 ? `active lvl-${passwordScore}` : ''} />
+                    <span className={passwordScore >= 2 ? `active lvl-${passwordScore}` : ''} />
+                    <span className={passwordScore >= 3 ? `active lvl-${passwordScore}` : ''} />
+                  </div>
+                  <small>
+                    {passwordScore === 1
+                      ? t.auth.pwWeak
+                      : passwordScore === 2
+                        ? t.auth.pwGood
+                        : t.auth.pwStrong}
+                  </small>
+                </div>
+              )}
             </label>
 
-            <label>
-              {t.auth.confirmPassword}
+            <label className="auth-field" style={{ animationDelay: '0.19s' }}>
+              <span>{t.auth.confirmPassword}</span>
               <input
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t.auth.confirmPasswordPlaceholder}
@@ -249,46 +324,65 @@ function AuthPage({ onAuthenticated }: Props) {
             )}
 
             <button
-              className="auth-submit"
+              className="auth-submit auth-field"
+              style={{ animationDelay: '0.24s' }}
               type="submit"
               disabled={loading || password !== confirmPassword}
             >
-              {loading ? t.auth.pleaseWait : t.auth.createAccountButton}
-              {!loading && <span>→</span>}
+              <span>{loading ? t.auth.pleaseWait : t.auth.createAccountButton}</span>
+              {!loading && <span className="auth-submit-arrow">→</span>}
             </button>
           </form>
 
           <p className="auth-footer">{t.auth.footer}</p>
         </div>
 
-        {/* SLIDING PURPLE PANEL */}
+        {/* SLIDING EDITORIAL PHOTO OVERLAY */}
         <div className="auth-overlay">
-          <div className="auth-overlay-content">
+          {!imageFailed && (
+            <img
+              src={AUTH_ATELIER_IMG}
+              alt="Pendopo perpustakaan modern bernuansa Indonesia saat senja"
+              className="auth-overlay-photo"
+              referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
+            />
+          )}
+          <div className="auth-overlay-scrim" aria-hidden="true" />
+
+          <div className="auth-overlay-content" key={mode}>
+            <div className="auth-brand-mark">
+              <span className="wordmark">
+                <span className="wordmark-study">Study</span>
+                <span className="wordmark-flow">Flow</span>
+              </span>
+            </div>
+
             {mode === 'login' ? (
               <>
                 <h2>{t.auth.overlayNewTitle}</h2>
                 <p>{t.auth.overlayNewDesc}</p>
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => changeMode('register')}
-                >
-                  {t.auth.overlayRegisterBtn}
-                </button>
               </>
             ) : (
               <>
                 <h2>{t.auth.overlayBackTitle}</h2>
                 <p>{t.auth.overlayBackDesc}</p>
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => changeMode('login')}
-                >
-                  {t.auth.overlayLoginBtn}
-                </button>
               </>
             )}
+
+            <ul className="auth-highlights">
+              <li>{t.auth.overlayFeatureOne}</li>
+              <li>{t.auth.overlayFeatureTwo}</li>
+              <li>{t.auth.overlayFeatureThree}</li>
+            </ul>
+
+            <button
+              type="button"
+              className="auth-outline-button"
+              onClick={() => changeMode(mode === 'login' ? 'register' : 'login')}
+            >
+              {mode === 'login' ? t.auth.overlayRegisterBtn : t.auth.overlayLoginBtn}
+            </button>
           </div>
         </div>
       </section>
