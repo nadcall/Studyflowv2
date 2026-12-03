@@ -62,8 +62,44 @@ function createMockSupabase() {
   const USERS_KEY = 'studyflow-mock-users'
   const ASSETS_KEY = 'studyflow-mock-assets'
   const tableKey = (table: string) => `studyflow-mock-table:${table}`
+  const DEMO_USER_ID = 'demo-studyflow-user'
+  const DEMO_EMAIL = 'demo@studyflow.app'
+  const DEMO_PASSWORD = 'demo12345'
 
   const listeners = new Set<AuthChangeCallback>()
+
+  function ensureDemoAccount() {
+    const users = readJson<MockUserRecord[]>(USERS_KEY, [])
+    if (!users.some((u) => u.email === DEMO_EMAIL)) {
+      writeJson(USERS_KEY, [
+        ...users,
+        {
+          id: DEMO_USER_ID,
+          email: DEMO_EMAIL,
+          password: DEMO_PASSWORD,
+          created_at: '2026-01-15T08:00:00.000Z',
+          user_metadata: { full_name: 'Nad Demo' },
+        },
+      ])
+    }
+
+    const profiles = readJson<Row[]>(tableKey('profiles'), [])
+    if (!profiles.some((p) => p.id === DEMO_USER_ID)) {
+      writeJson(tableKey('profiles'), [
+        ...profiles,
+        {
+          id: DEMO_USER_ID,
+          username: 'nad_demo',
+          display_name: 'Nad',
+          bio: 'Fokus belajar tenang dan terarah · nothing by nad',
+          avatar_url: null,
+          banner_url: null,
+        },
+      ])
+    }
+  }
+
+  ensureDemoAccount()
 
   function getSessionSync(): MockSession | null {
     return readJson<MockSession | null>(SESSION_KEY, null)

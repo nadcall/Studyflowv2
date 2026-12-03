@@ -373,6 +373,11 @@ export const translations = {
       pwWeak: 'At least 8 characters needed',
       pwGood: 'Good password',
       pwStrong: 'Strong password',
+      welcomeTitle: 'Calm Space, Clear Flow.',
+      welcomeDesc:
+        'Organize courses, assignments, focus sprints, and notes in one peaceful workspace.',
+      startNowBtn: 'Start Now',
+      backBtn: 'Back',
     },
     profilePage: {
       eyebrow: 'PERSONAL ACCOUNT',
@@ -782,6 +787,11 @@ export const translations = {
       pwWeak: 'Minimal 8 karakter',
       pwGood: 'Kata sandi cukup kuat',
       pwStrong: 'Kata sandi sangat kuat',
+      welcomeTitle: 'Ruang Belajar Tenang & Rapi.',
+      welcomeDesc:
+        'Atur mata kuliah, tugas, sesi fokus, dan catatanmu dalam satu tempat yang teratur.',
+      startNowBtn: 'Mulai Sekarang',
+      backBtn: 'Kembali',
     },
     profilePage: {
       eyebrow: 'AKUN PRIBADI',

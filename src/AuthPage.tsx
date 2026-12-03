@@ -24,6 +24,7 @@ function getPasswordScore(pw: string): 0 | 1 | 2 | 3 {
 function AuthPage({ onAuthenticated }: Props) {
   const { t } = useLanguage()
   const [mode, setMode] = useState<AuthMode>('login')
+  const [mobileStep, setMobileStep] = useState<'welcome' | 'form'>('welcome')
   const [showPassword, setShowPassword] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
 
@@ -107,16 +108,49 @@ function AuthPage({ onAuthenticated }: Props) {
 
   return (
     <main className="auth-page">
-      {/* CALM AMBIENT TWILIGHT BACKDROP */}
+      {/* ANIMATED TWILIGHT COLOR-GRADIENT BACKDROP */}
       <div className="auth-ambient-glow auth-glow-indigo" aria-hidden="true" />
       <div className="auth-ambient-glow auth-glow-amber" aria-hidden="true" />
+      <div className="auth-ambient-glow auth-glow-rose" aria-hidden="true" />
       <div className="auth-silk-sheen" aria-hidden="true" />
 
       <LanguageToggle className="auth-flag-toggle" />
 
-      <section className={`auth-card ${mode === 'register' ? 'register-mode' : ''}`}>
-        {/* LOGIN FORM */}
-        <div className="auth-panel login-panel" aria-hidden={mode !== 'login'}>
+      <section
+        className={`auth-card ${mode === 'register' ? 'register-mode' : ''} ${
+          mobileStep === 'form' ? 'mobile-form-step' : 'mobile-welcome-step'
+        }`}
+      >
+        <div
+          className="auth-popup-layer"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setMobileStep('welcome')
+          }}
+        >
+          <div
+            className="auth-popup-dialog"
+            role={mobileStep === 'form' ? 'dialog' : undefined}
+            aria-modal={mobileStep === 'form' ? true : undefined}
+          >
+            {/* MOBILE POP-UP TOP BAR */}
+            <header className="auth-mobile-topbar">
+              <span className="wordmark auth-mobile-wordmark">
+                <span className="wordmark-study">Study</span>
+                <span className="wordmark-flow">Flow</span>
+              </span>
+
+              <button
+                type="button"
+                className="auth-mobile-close"
+                aria-label={t.auth.backBtn}
+                onClick={() => setMobileStep('welcome')}
+              >
+                ✕
+              </button>
+            </header>
+
+            {/* LOGIN FORM */}
+            <div className="auth-panel login-panel" aria-hidden={mode !== 'login'}>
           <div className="auth-mode-switch" role="tablist">
             <div
               className={`auth-mode-indicator ${mode === 'register' ? 'is-register' : ''}`}
@@ -145,7 +179,7 @@ function AuthPage({ onAuthenticated }: Props) {
           </div>
 
           <form
-            key={`login-${mode}`}
+            key={`login-${mode}-${mobileStep}`}
             className="auth-form"
             onSubmit={(event) => handleSubmit(event, 'login')}
           >
@@ -236,7 +270,7 @@ function AuthPage({ onAuthenticated }: Props) {
           </div>
 
           <form
-            key={`register-${mode}`}
+            key={`register-${mode}-${mobileStep}`}
             className="auth-form"
             onSubmit={(event) => handleSubmit(event, 'register')}
           >
@@ -336,6 +370,8 @@ function AuthPage({ onAuthenticated }: Props) {
 
           <p className="auth-footer">{t.auth.footer}</p>
         </div>
+          </div>
+        </div>
 
         {/* SLIDING EDITORIAL PHOTO OVERLAY */}
         <div className="auth-overlay">
@@ -358,17 +394,24 @@ function AuthPage({ onAuthenticated }: Props) {
               </span>
             </div>
 
-            {mode === 'login' ? (
-              <>
-                <h2>{t.auth.overlayNewTitle}</h2>
-                <p>{t.auth.overlayNewDesc}</p>
-              </>
-            ) : (
-              <>
-                <h2>{t.auth.overlayBackTitle}</h2>
-                <p>{t.auth.overlayBackDesc}</p>
-              </>
-            )}
+            <div className="auth-desktop-overlay-copy">
+              {mode === 'login' ? (
+                <>
+                  <h2>{t.auth.overlayNewTitle}</h2>
+                  <p>{t.auth.overlayNewDesc}</p>
+                </>
+              ) : (
+                <>
+                  <h2>{t.auth.overlayBackTitle}</h2>
+                  <p>{t.auth.overlayBackDesc}</p>
+                </>
+              )}
+            </div>
+
+            <div className="auth-mobile-welcome-copy">
+              <h2>{t.auth.welcomeTitle}</h2>
+              <p>{t.auth.welcomeDesc}</p>
+            </div>
 
             <ul className="auth-highlights">
               <li>{t.auth.overlayFeatureOne}</li>
@@ -383,6 +426,17 @@ function AuthPage({ onAuthenticated }: Props) {
             >
               {mode === 'login' ? t.auth.overlayRegisterBtn : t.auth.overlayLoginBtn}
             </button>
+
+            <button
+              type="button"
+              className="auth-mobile-start-btn"
+              onClick={() => setMobileStep('form')}
+            >
+              <span>{t.auth.startNowBtn}</span>
+              <span className="auth-submit-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <p className="auth-mobile-brand-note">{t.auth.footer}</p>
           </div>
         </div>
       </section>
