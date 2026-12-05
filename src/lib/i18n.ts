@@ -33,6 +33,7 @@ export const translations = {
       workspace: 'Workspace',
       learningSpace: 'nothing by nad',
       languageLabel: 'Switch language',
+      helpLabel: 'Quick guide',
     },
     profileMenu: {
       personalAccount: 'Personal Account',
@@ -414,6 +415,35 @@ export const translations = {
       dateUnavailable: 'Date unavailable',
       locale: 'en-US',
     },
+    tutorial: {
+      heading: 'Guide',
+      skipBtn: 'Skip',
+      prevBtn: 'Back',
+      nextBtn: 'Next →',
+      doneBtn: 'Done ✓',
+      steps: [
+        {
+          title: 'Tap here to add tasks',
+          desc: 'Click "+ Quick Task" right here to create a course or add a new assignment straight from Dashboard.',
+        },
+        {
+          title: 'Track & update task status',
+          desc: 'Your tasks appear here. Tap the status badge beside any task to switch Not Started → In Progress → Completed.',
+        },
+        {
+          title: 'Instant Focus Timer',
+          desc: 'Pick 15m, 25m, or 45m and hit Start to begin a focus sprint right here without leaving Dashboard.',
+        },
+        {
+          title: 'Switch tools & pages',
+          desc: 'Use these menu items to jump into My Courses, Calendar, Notes, Spin Wheel, Reminders, Calculator, or Settings.',
+        },
+        {
+          title: 'Replay guide anytime',
+          desc: 'Tap "?" here whenever you want to revisit this walkthrough, or tap the flag next to it to switch language.',
+        },
+      ],
+    },
   },
   id: {
     common: {
@@ -447,6 +477,7 @@ export const translations = {
       workspace: 'Ruang Kerja',
       learningSpace: 'nothing by nad',
       languageLabel: 'Ganti bahasa',
+      helpLabel: 'Panduan singkat',
     },
     profileMenu: {
       personalAccount: 'Akun Pribadi',
@@ -827,6 +858,35 @@ export const translations = {
       memberSince: 'BERGABUNG SEJAK',
       dateUnavailable: 'Tanggal tidak tersedia',
       locale: 'id-ID',
+    },
+    tutorial: {
+      heading: 'Panduan',
+      skipBtn: 'Lewati',
+      prevBtn: 'Balik',
+      nextBtn: 'Lanjut →',
+      doneBtn: 'Selesai ✓',
+      steps: [
+        {
+          title: 'Klik ini untuk tambah tugas',
+          desc: 'Tekan tombol "+ Tugas Cepat" ini buat bikin mata kuliah baru atau catat tugas langsung dari Beranda.',
+        },
+        {
+          title: 'Cek & ubah status tugas',
+          desc: 'Semua tugasmu tampil di sini. Klik label status di samping tugas untuk ganti Belum → Dikerjakan → Selesai.',
+        },
+        {
+          title: 'Timer Fokus Langsung',
+          desc: 'Pilih durasi 15m, 25m, atau 45m lalu klik Mulai untuk langsung fokus belajar tanpa pindah halaman.',
+        },
+        {
+          title: 'Pindah halaman & alat bantu',
+          desc: 'Klik menu ini untuk buka Mata Kuliah, Kalender, Catatan, Spin Roda, Pengingat, Kalkulator, dan Pengaturan.',
+        },
+        {
+          title: 'Putar ulang panduan di sini',
+          desc: 'Klik ikon "?" ini kapan saja kalau mau lihat panduan lagi, atau ikon bendera di sampingnya untuk ganti bahasa.',
+        },
+      ],
     },
   },
 } as const

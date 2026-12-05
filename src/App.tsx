@@ -16,6 +16,7 @@ import SpinPage from './SpinPage'
 import CalculatorPage from './CalculatorPage'
 import { useLanguage } from './lib/LanguageContext'
 import { LanguageToggle } from './LanguageToggle'
+import TutorialPopup from './TutorialPopup'
 import './App.css'
 import './extras.css'
 
@@ -109,6 +110,31 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [showProfileCard, setShowProfileCard] = useState(false)
   const [joinedAt, setJoinedAt] = useState<string | null>(null)
+  const [showTutorial, setShowTutorial] = useState(false)
+  const [tutorialStep, setTutorialStep] = useState(0)
+
+  function openTutorial() {
+    setActivePage('Dashboard')
+    setMobileSheetOpen(false)
+    setTutorialStep(0)
+    setShowTutorial(true)
+  }
+
+  function handleTutorialStepChange(nextStep: number) {
+    setActivePage('Dashboard')
+    if (nextStep === 2) {
+      setMobileWidgetTab('focus')
+    }
+    setTutorialStep(nextStep)
+  }
+
+  function closeTutorial() {
+    if (userId) {
+      localStorage.setItem(`studyflow-tutorial-seen:${userId}`, '1')
+    }
+    setShowTutorial(false)
+    setTutorialStep(0)
+  }
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('studyflow-theme')
@@ -236,8 +262,14 @@ function App() {
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return
       if (error) console.error('Session error:', error.message)
+      const uid = data.session?.user.id ?? ''
       setIsAuthenticated(Boolean(data.session))
-      setUserId(data.session?.user.id ?? '')
+      setUserId(uid)
+      if (uid && localStorage.getItem(`studyflow-tutorial-seen:${uid}`) !== '1') {
+        setActivePage('Dashboard')
+        setTutorialStep(0)
+        setShowTutorial(true)
+      }
       setAuthLoading(false)
     })
 
@@ -245,9 +277,17 @@ function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return
+      const uid = session?.user.id ?? ''
       setIsAuthenticated(Boolean(session))
-      setUserId(session?.user.id ?? '')
-      if (!session) setUserProfile(null)
+      setUserId(uid)
+      if (!session) {
+        setUserProfile(null)
+        setShowTutorial(false)
+      } else if (uid && localStorage.getItem(`studyflow-tutorial-seen:${uid}`) !== '1') {
+        setActivePage('Dashboard')
+        setTutorialStep(0)
+        setShowTutorial(true)
+      }
       setAuthLoading(false)
     })
 
@@ -909,6 +949,13 @@ function App() {
         />
       )}
 
+      <TutorialPopup
+        open={showTutorial}
+        step={tutorialStep}
+        onStepChange={handleTutorialStepChange}
+        onClose={closeTutorial}
+      />
+
       <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="brand">
           <span className="brand-wordmark">
@@ -946,6 +993,7 @@ function App() {
 
         <nav
           className="liquid-nav"
+          data-onboarding-step="3"
           style={
             {
               '--active-index': menus.findIndex(
@@ -1053,7 +1101,11 @@ function App() {
       </aside>
 
       {/* MOBILE BOTTOM NAVIGATION & INTERACTIVE SHEET */}
-      <nav className="mobile-bottom-bar" aria-label="Mobile navigation">
+      <nav
+        className="mobile-bottom-bar"
+        data-onboarding-step="3"
+        aria-label="Mobile navigation"
+      >
         {mobilePrimaryPages.map((pageName) => {
           const item = menus.find((m) => m.name === pageName)!
           const isActive = activePage === pageName && !mobileSheetOpen
@@ -1178,6 +1230,16 @@ function App() {
             {t.topbar.workspace} / {t.nav[activePage]}
           </span>
           <div className="topbar-right">
+            <button
+              type="button"
+              className="topbar-help-btn"
+              data-onboarding-step="4"
+              aria-label={t.topbar.helpLabel}
+              title={t.topbar.helpLabel}
+              onClick={openTutorial}
+            >
+              ?
+            </button>
             <LanguageToggle />
             <span className="date">{t.topbar.learningSpace}</span>
             <button
@@ -1221,6 +1283,7 @@ function App() {
                     <button
                       type="button"
                       className="hero-primary-btn"
+                      data-onboarding-step="0"
                       onClick={() => setQuickTaskOpen((prev) => !prev)}
                     >
                       {quickTaskOpen
@@ -1402,7 +1465,7 @@ function App() {
                   </div>
                 </div>
 
-                <div className="recent-panel">
+                <div className="recent-panel" data-onboarding-step="1">
                   <div className="recent-header">
                     <div>
                       <span className="eyebrow">{t.dashboard.stayOrganized}</span>
@@ -1515,6 +1578,7 @@ function App() {
                   className={`focus-widget ${
                     mobileWidgetTab === 'focus' ? 'is-mobile-active' : ''
                   }`}
+                  data-onboarding-step="2"
                 >
                   {!focusImgFailed && (
                     <img
